@@ -1,0 +1,76 @@
+{
+  "model": "VotingClassifier(estimators=[('hgb',\n                              HistGradientBoostingClassifier(learning_rate=0.08,\n                                                             max_iter=200,\n                                                             random_state=42)),\n                             ('rf',\n                              RandomForestClassifier(max_depth=18,\n                                                     min_samples_split=4,\n                                                     n_estimators=200,\n                                                     n_jobs=-1,\n                                                     random_state=42)),\n                             ('et',\n                              ExtraTreesClassifier(max_depth=18,\n                                                   min_samples_split=4,\n                                                   n_estimators=200, n_jobs=-1,\n                                                   random_state=42))],\n                 voting='soft', weights=[2, 1, 1])",
+  "scaler": "StandardScaler()",
+  "class_map": {
+    "0": "HELP",
+    "1": "BATH",
+    "2": "PAIN",
+    "3": "THANK YOU",
+    "4": "HUNGER",
+    "5": "NO",
+    "6": "THIRST",
+    "7": "YES"
+  },
+  "num_classes": 8,
+  "single_accuracy": 0.3050139275766017,
+  "smoothed_accuracy": 0.5,
+  "macro_f1": 0.2972226379905803,
+  "per_class": {
+    "HELP": {
+      "class_id": 0,
+      "precision": 0.3333333333333333,
+      "recall": 0.3465346534653465,
+      "f1_score": 0.33980582524271846,
+      "support": 101
+    },
+    "BATH": {
+      "class_id": 1,
+      "precision": 0.4117647058823529,
+      "recall": 0.1891891891891892,
+      "f1_score": 0.25925925925925924,
+      "support": 74
+    },
+    "PAIN": {
+      "class_id": 2,
+      "precision": 0.3305785123966942,
+      "recall": 0.40816326530612246,
+      "f1_score": 0.365296803652968,
+      "support": 98
+    },
+    "THANK YOU": {
+      "class_id": 3,
+      "precision": 0.2857142857142857,
+      "recall": 0.3146067415730337,
+      "f1_score": 0.2994652406417112,
+      "support": 89
+    },
+    "HUNGER": {
+      "class_id": 4,
+      "precision": 0.2782608695652174,
+      "recall": 0.3595505617977528,
+      "f1_score": 0.3137254901960784,
+      "support": 89
+    },
+    "NO": {
+      "class_id": 5,
+      "precision": 0.28695652173913044,
+      "recall": 0.34375,
+      "f1_score": 0.3127962085308057,
+      "support": 96
+    },
+    "THIRST": {
+      "class_id": 6,
+      "precision": 0.2631578947368421,
+      "recall": 0.18292682926829268,
+      "f1_score": 0.2158273381294964,
+      "support": 82
+    },
+    "YES": {
+      "class_id": 7,
+      "precision": 0.3013698630136986,
+      "recall": 0.24719101123595505,
+      "f1_score": 0.2716049382716049,
+      "support": 89
+    }
+  }
+}

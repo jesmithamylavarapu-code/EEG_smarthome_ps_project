@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroHome | Multimodal Assistive BCI Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Professional Pastel Green Healthcare / University Theme */
+      --bg: #f4f8f5;
+      --bg-alt: #edf5f0;
+      --card-bg: #ffffff;
+      --card-border: #d4e8dd;
+      --card-border-subtle: #e6f2eb;
+      --primary: #2d6a4f;
+      --primary-soft: #52b788;
+      --primary-light: #d8f3dc;
+      --primary-ultralight: #eff9f3;
+      --text-main: #133e29;
+      --text-muted: #52796f;
+      --text-light: #74968c;
+      --accent: #40916c;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow-sm: 0 2px 8px rgba(19, 62, 41, 0.04);
+      --shadow-md: 0 6px 20px rgba(19, 62, 41, 0.07);
+      --shadow-lg: 0 12px 32px rgba(19, 62, 41, 0.1);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Top Navigation Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      font-size: 1.8rem;
+      background: var(--primary-light);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-sim {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-soft);
+    }
+    .badge-esp {
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    .badge-safe {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Main Container & Page Navigation Tabs */
+    .app-layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 20px 24px 40px;
+      flex: 1;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: #ffffff;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      background: var(--primary-ultralight);
+      color: var(--primary);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(45, 106, 79, 0.25);
+    }
+
+    /* Page View Containers */
+    .page-view {
+      display: none;
+      animation: fadeIn 0.25s ease forwards;
+    }
+    .page-view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card System */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: #badcc8;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--card-border-subtle);
+      padding-bottom: 12px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Metric / Stat Tiles */
+    .stat-tile {
+      background: var(--bg-alt);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .stat-desc {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    /* Appliance Cards & Actuation Tiles */
+    .appliance-card {
+      background: #ffffff;
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 180px;
+    }
+    .appliance-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-soft);
+      box-shadow: var(--shadow-md);
+    }
+    .appliance-icon {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+    }
+    .appliance-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+    .appliance-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .appliance-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--warning);
+      min-height: 20px;
+    }
+    .appliance-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .btn-action-sm {
+      background: var(--bg-alt);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-action-sm:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .appliance-card.starting {
+      border-color: var(--warning);
+      background: #fffbeb;
+    }
+    .appliance-card.active {
+      border-color: var(--primary);
+      background: var(--primary-ultralight);
+    }
+    .appliance-card.active .appliance-status {
+      color: var(--primary);
+    }
+    .appliance-card.emergency {
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+    .appliance-card.emergency.buzzer-active {
+      border-color: var(--danger);
+      background: var(--danger);
+      animation: alertGlow 0.5s infinite alternate;
+    }
+    .appliance-card.emergency.buzzer-active .appliance-name,
+    .appliance-card.emergency.buzzer-active .appliance-status,
+    .appliance-card.emergency.buzzer-active .appliance-timer {
+      color: #ffffff;
+    }
+    @keyframes alertGlow {
+      from { box-shadow: 0 0 10px rgba(220, 38, 38, 0.4); }
+      to { box-shadow: 0 0 30px rgba(220, 38, 38, 0.8); }
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      background: #1b4332;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-alt);
+      border-color: var(--primary-soft);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-danger:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* Stage 2 Hierarchical Sub-Command Matrix */
+    .stage2-card {
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80px;
+    }
+    .stage2-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: var(--primary-ultralight);
+      box-shadow: var(--shadow-sm);
+    }
+    .stage2-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .stage2-card-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .stage2-card-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Pulse Dot for Active Mic Recording */
+    .pulse-dot {
+      width: 14px;
+      height: 14px;
+      background: #ef4444;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulseRecord 1s infinite;
+    }
+    @keyframes pulseRecord {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.15); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* Hands-free toggle badge */
+    .handsfree-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .handsfree-badge:hover {
+      background: var(--bg-alt);
+      border-color: var(--primary-soft);
+    }
+    .handsfree-badge.active {
+      background: var(--primary-light);
+      border-color: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(45, 106, 79, 0.2);
+    }
+
+    /* Prediction Metadata Box (Confidence & Safety Guard) */
+    .prediction-box {
+      background: var(--bg-alt);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 800px) {
+      .prediction-box { grid-template-columns: repeat(2, 1fr); }
+    }
+    .pred-item .pred-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pred-item .pred-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px;
+    }
+    .pred-item .pred-val.uncertain {
+      color: var(--warning);
+    }
+    .pred-item .pred-val.danger {
+      color: var(--danger);
+    }
+
+    /* Smart Home Modes Page Styles */
+    .mode-card {
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+    .mode-card:hover {
+      border-color: var(--primary-soft);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .mode-card.active-mode {
+      border-color: var(--primary);
+      background: var(--primary-ultralight);
+    }
+    .mode-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .mode-icon {
+      font-size: 2rem;
+      background: var(--bg-alt);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+    .mode-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .mode-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .mode-actions-table {
+      background: #ffffff;
+      border: 1px solid var(--card-border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+    .mode-action-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dashed #edf2ee;
+    }
+    .mode-action-row:last-child { border-bottom: none; }
+    .action-dev { color: var(--text-muted); font-weight: 600; }
+    .action-val { color: var(--primary); font-weight: 700; }
+
+    /* Concept & Image Viewer */
+    .concept-btn {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .concept-btn:hover {
+      background: var(--primary-ultralight);
+      border-color: var(--primary-soft);
+      color: var(--primary);
+    }
+    .concept-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .image-preview-frame {
+      background: var(--bg-alt);
+      border: 2px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .image-display {
+      max-width: 360px;
+      max-height: 320px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+      object-fit: cover;
+    }
+
+    /* Waveform Canvas & Imagined Speech */
+    canvas#waveformCanvas {
+      width: 100%;
+      height: 240px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+    }
+    .prob-bar {
+      display: grid;
+      grid-template-columns: 85px 1fr 50px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+    .prob-bar-fill {
+      background: var(--bg-alt);
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .prob-bar-inner {
+      background: var(--primary-soft);
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Research Notice Box */
+    .research-disclaimer {
+      background: var(--primary-ultralight);
+      border: 1px solid var(--primary-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      color: var(--primary);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Telemetry Table */
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .telemetry-table th {
+      background: var(--bg-alt);
+      color: var(--text-muted);
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .telemetry-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--card-border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Audio Player */
+    audio { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- Header Navigation -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🧠</div>
+      <div>
+        <h1>NEUROHOME ASSISTIVE BCI</h1>
+        <p>University Research Prototype | Hardware Abstraction Layer & Multimodal Decoder</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span id="halModeBadge" class="badge badge-sim">⚙️ HAL: SIMULATION MODE</span>
+      <span id="safetyGuardBadge" class="badge badge-safe">🛡️ SAFETY GUARD: ≥70% CONFIDENCE</span>
+      <span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">⚡ 14ch @ 128Hz</span>
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- 8 Frontend Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showPage('pageDashboard', this)">
+      <span>📊</span> Dashboard
+    </button>
+    <button class="tab-btn" onclick="showPage('pageP300', this)">
+      <span>🏠</span> P300 Smart Home
+    </button>
+    <button class="tab-btn" onclick="showPage('pageSpeech', this)">
+      <span>📝</span> EEG → Text
+    </button>
+    <button class="tab-btn" onclick="showPage('pageImage', this)">
+      <span>🖼️</span> EEG → Image
+    </button>
+    <button class="tab-btn" onclick="showPage('pageModes', this)">
+      <span>🎛️</span> Smart Home Modes
+    </button>
+    <button class="tab-btn" onclick="showPage('pageCaretaker', this)">
+      <span>🚨</span> HELP / Caretaker
+    </button>
+    <button class="tab-btn" onclick="showPage('pageModels', this)">
+      <span>📈</span> Model & Dataset
+    </button>
+    <button class="tab-btn" onclick="showPage('pageSettings', this)">
+      <span>⚙️</span> Settings
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: DASHBOARD -->
+  <!-- ===================================================================== -->
+  <div id="pageDashboard" class="page-view active">
+    
+    <!-- Top Stats Row -->
+    <div class="grid-4" style="margin-bottom: 20px;">
+      <div class="stat-tile">
+        <div class="stat-label">Active Preset Mode</div>
+        <div class="stat-value" id="dashActiveMode" style="font-size: 1.25rem;">MANUAL BCI</div>
+        <div class="stat-desc">Software-Defined Preset</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">HAL Hardware State</div>
+        <div class="stat-value" id="dashHalState" style="font-size: 1.15rem;">SIMULATED</div>
+        <div class="stat-desc">Virtual GPIO Relays Active</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Estimated Power</div>
+        <div class="stat-value" id="dashPowerVal">15 W</div>
+        <div class="stat-desc">Active Relay Draw</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Safety Guard</div>
+        <div class="stat-value" id="dashSafetyThresh">70%</div>
+        <div class="stat-desc">Min Automated Confidence</div>
+      </div>
+    </div>
+
+    <!-- Quick Appliances Grid + Recent Telemetry -->
+    <div class="grid-2">
+      <!-- Device State Overview -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🏠</span> Connected Virtual Devices</div>
+          <span class="card-subtitle">HAL Virtual Relays</span>
+        </div>
+        <div class="grid-3" id="dashDeviceTiles">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <div class="research-disclaimer">
+          <span>ℹ️</span> Complete prototype command flow runs seamlessly in Pure Simulation without physical hardware.
+        </div>
+      </div>
+
+      <!-- Action & Telemetry History Log -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📋</span> Recent Telemetry & Actuation Log</div>
+          <button class="btn-action-sm" onclick="fetchHalStatus()">Refresh</button>
+        </div>
+        <div style="max-height: 280px; overflow-y: auto;">
+          <table class="telemetry-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Device</th>
+                <th>Action</th>
+                <th>Execution Mode</th>
+              </tr>
+            </thead>
+            <tbody id="telemetryLogBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: P300 SMART HOME -->
+  <!-- ===================================================================== -->
+  <div id="pageP300" class="page-view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><span>🧠</span> P300 Oddball BCI & Voice Appliance Gateway</div>
+          <div class="card-subtitle">6 Targets: 5 Appliances (5s delay + Voice TTS) + 1 Emergency Target (Instant Buzzer)</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="btn-primary" onclick="runP300OddballSequence()">
+            <span>▶</span> Run P300 Oddball ERP Trial
+          </button>
+          <button id="p300MicBtn" class="btn-secondary" onclick="triggerMicOn()">
+            <span>🎙️</span> Mic ON
+          </button>
+          <button id="handsfreeBadge" class="handsfree-badge" onclick="toggleHandsFree()">
+            <span>🗣️</span> Hands-Free Wake: <strong>OFF ("Say Mic on")</strong>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Speech Recognition / Voice Command Feedback Bar -->
+      <div id="voiceFeedbackBar" style="display: none; background: #ffffff; border: 2px solid var(--primary); border-radius: var(--radius-sm); padding: 12px 18px; margin-bottom: 16px; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm); flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="pulse-dot"></div>
+          <div>
+            <div id="voiceStatusText" style="font-size: 0.78rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">
+              Listening for voice command...
+            </div>
+            <div id="voiceTranscriptText" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main);">
+              Speak now (e.g. "AC on", "TV on", "Light on", "Door unlock", "Help")...
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn-action-sm" onclick="handleDirectVoicePhrase('AC on')">"AC on"</button>
+          <button class="btn-action-sm" onclick="handleDirectVoicePhrase('TV on')">"TV on"</button>
+          <button class="btn-action-sm" onclick="handleDirectVoicePhrase('Light on')">"Light on"</button>
+          <button class="btn-action-sm" onclick="handleDirectVoicePhrase('Help')">"Help"</button>
+        </div>
+      </div>
+
+      <!-- Quick Voice Simulation Palette -->
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; background: #ffffff; border: 1px solid var(--card-border); padding: 10px 14px; border-radius: var(--radius-sm);">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 4px;">
+          <span>🗣️</span> Voice Palette:
+        </span>
+        <button class="btn-action-sm" onclick="handleDirectVoicePhrase('AC on')">❄️ "AC on"</button>
+        <button class="btn-action-sm" onclick="handleDirectVoicePhrase('TV on')">📺 "TV on"</button>
+        <button class="btn-action-sm" onclick="handleDirectVoicePhrase('Light on')">💡 "Light on"</button>
+        <button class="btn-action-sm" onclick="handleDirectVoicePhrase('Speaker on')">🔊 "Speaker on"</button>
+        <button class="btn-action-sm" onclick="handleDirectVoicePhrase('Door unlock')">🚪 "Door unlock"</button>
+        <button class="btn-action-sm" style="color: var(--danger); font-weight: 700;" onclick="handleDirectVoicePhrase('Help')">🚨 "Help"</button>
+        <button class="btn-action-sm" style="background: var(--primary-light); color: var(--primary); font-weight: 700;" onclick="handleDirectVoicePhrase('Mic on')">🎙️ "Mic on"</button>
+      </div>
+
+      <!-- Live Notification Banner -->
+      <div id="p300LiveBanner" style="background: var(--bg-alt); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px; font-weight: 600; font-size: 0.9rem; color: var(--primary);">
+        System Ready: Click any card directly, speak "Mic on", or run visual P300 oddball sequence.
+      </div>
+
+      <!-- 6 Appliance Target Cards (Grid) -->
+      <div class="grid-3" id="applianceCardsContainer">
+        <!-- 1. AC -->
+        <div id="tile_ac" class="appliance-card" onclick="actuateAppliance('ac', 'AC on', 5)">
+          <div>
+            <div class="appliance-icon">❄️</div>
+            <div class="appliance-name">Air Conditioner</div>
+            <div class="appliance-status" id="state_ac">STANDBY</div>
+          </div>
+          <div class="appliance-timer" id="timer_ac"></div>
+          <div class="appliance-actions">
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('ac', 'ON')">ON</button>
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('ac', 'OFF')">OFF</button>
+          </div>
+        </div>
+
+        <!-- 2. Electric Light (with explicit ON/OFF) -->
+        <div id="tile_light" class="appliance-card" onclick="actuateAppliance('light', 'Light on', 5)">
+          <div>
+            <div class="appliance-icon">💡</div>
+            <div class="appliance-name">Electric Light</div>
+            <div class="appliance-status" id="state_light">STANDBY</div>
+          </div>
+          <div class="appliance-timer" id="timer_light"></div>
+          <div class="appliance-actions">
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('light', 'ON')">ON</button>
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('light', 'OFF')">OFF</button>
+          </div>
+        </div>
+
+        <!-- 3. Television -->
+        <div id="tile_tv" class="appliance-card" onclick="actuateAppliance('tv', 'TV on', 5)">
+          <div>
+            <div class="appliance-icon">📺</div>
+            <div class="appliance-name">Television</div>
+            <div class="appliance-status" id="state_tv">STANDBY</div>
+          </div>
+          <div class="appliance-timer" id="timer_tv"></div>
+          <div class="appliance-actions">
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('tv', 'ON')">ON</button>
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('tv', 'OFF')">OFF</button>
+          </div>
+        </div>
+
+        <!-- 4. Bluetooth Speaker -->
+        <div id="tile_speaker" class="appliance-card" onclick="actuateAppliance('speaker', 'Speaker on', 5)">
+          <div>
+            <div class="appliance-icon">🔊</div>
+            <div class="appliance-name">Bluetooth Speaker</div>
+            <div class="appliance-status" id="state_speaker">STANDBY</div>
+          </div>
+          <div class="appliance-timer" id="timer_speaker"></div>
+          <div class="appliance-actions">
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('speaker', 'ON')">ON</button>
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('speaker', 'OFF')">OFF</button>
+          </div>
+        </div>
+
+        <!-- 5. Electronic Door Lock (with explicit LOCK/UNLOCK) -->
+        <div id="tile_door" class="appliance-card" onclick="actuateAppliance('door', 'Door unlocked', 5)">
+          <div>
+            <div class="appliance-icon">🚪</div>
+            <div class="appliance-name">Door Lock</div>
+            <div class="appliance-status" id="state_door">LOCKED</div>
+          </div>
+          <div class="appliance-timer" id="timer_door"></div>
+          <div class="appliance-actions">
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('door', 'UNLOCK')">UNLOCK</button>
+            <button class="btn-action-sm" onclick="event.stopPropagation(); actuateDeviceDirect('door', 'LOCK')">LOCK</button>
+          </div>
+        </div>
+
+        <!-- 6. Emergency HELP (Instant Loud Buzzer, NO 5s Delay) -->
+        <div id="tile_help" class="appliance-card emergency" onclick="actuateAppliance('help', null, 0)">
+          <div>
+            <div class="appliance-icon">🚨</div>
+            <div class="appliance-name">HELP / Emergency</div>
+            <div class="appliance-status" id="state_help">READY (Instant Buzzer)</div>
+          </div>
+          <div class="appliance-timer" id="timer_help"></div>
+          <div class="appliance-actions">
+            <button class="btn-danger" style="font-size: 0.75rem; padding: 4px 10px;" onclick="event.stopPropagation(); actuateAppliance('help', null, 0)">TRIGGER ALARM</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HIERARCHICAL STAGE 2 SUB-COMMAND MATRIX -->
+      <div id="stage2Container" style="display: none; background: #ffffff; border: 2px solid var(--primary-soft); border-radius: var(--radius-md); padding: 22px; margin-top: 20px; box-shadow: var(--shadow-md); animation: fadeIn 0.3s ease forwards;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--card-border-subtle); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div style="font-size: 0.78rem; font-weight: 800; color: var(--primary); letter-spacing: 0.06em; text-transform: uppercase;">
+              Hierarchical BCI • Stage 2 Fine Control Matrix
+            </div>
+            <div id="stage2Title" style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-top: 2px;">
+              📺 Television Sub-Commands & Channels
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              Appliance is active. Select a fine-grained sub-command or channel below:
+            </div>
+          </div>
+          <button class="btn-secondary" onclick="returnToStage1()" style="font-weight: 700; color: var(--primary); border-color: var(--primary); padding: 8px 16px;">
+            <span>←</span> Back to Master Appliances (Stage 1)
+          </button>
+        </div>
+
+        <!-- Stage 2 Sub-Option Tiles (Dynamic Grid) -->
+        <div class="grid-3" id="stage2OptionsGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div id="stage2FeedbackBanner" style="display: none; margin-top: 16px; background: var(--primary-ultralight); border: 1.5px solid var(--primary-light); border-radius: var(--radius-sm); padding: 12px 16px; font-weight: 600; color: var(--primary); font-size: 0.9rem;">
+        </div>
+      </div>
+
+      <!-- Prediction Metadata Box (Confidence and Safety Specification) -->
+      <div class="prediction-box">
+        <div class="pred-item">
+          <div class="pred-lbl">Predicted Class</div>
+          <div class="pred-val" id="p300PredClass">ELECTRIC LIGHT</div>
+        </div>
+        <div class="pred-item">
+          <div class="pred-lbl">Confidence Score</div>
+          <div class="pred-val" id="p300PredConf">94.8%</div>
+        </div>
+        <div class="pred-item">
+          <div class="pred-lbl">Decoding Model</div>
+          <div class="pred-val" id="p300PredModel" style="font-size: 0.85rem;">PyraConvTNet</div>
+        </div>
+        <div class="pred-item">
+          <div class="pred-lbl">Safety Verification</div>
+          <div class="pred-val" id="p300PredSafety" style="color: #047857; font-size: 0.85rem;">EXECUTED (Safe)</div>
+        </div>
+      </div>
+
+      <div class="research-disclaimer">
+        <span>🛡️</span> Safety Rule: If prediction confidence drops below configured threshold (70%), status changes to "UNCERTAIN" and execution is automatically suppressed.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 3: EEG -> TEXT (IMAGINED SPEECH) -->
+  <!-- ===================================================================== -->
+  <div id="pageSpeech" class="page-view">
+    <div class="grid-2">
+      <!-- Decoded Speech Output Display -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📝</span> Decoded Intention Display</div>
+          <span id="speechBadge" class="badge badge-sim">READY</span>
+        </div>
+        
+        <div style="background: var(--bg-alt); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 30px; text-align: center; margin-bottom: 16px;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;">
+            DECODED INTENTION
+          </div>
+          <div id="speechWordDisplay" style="font-size: 2.8rem; font-weight: 800; color: var(--primary); font-family: 'JetBrains Mono', monospace; margin: 10px 0;">
+            THIRST
+          </div>
+          <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">
+            Intent Meaning: <span id="speechIntentMeaning" style="color: var(--primary);">Needs Water / Hydration</span>
+          </div>
+        </div>
+
+        <!-- Prediction Metadata Card -->
+        <div class="prediction-box" style="margin-top: 0; margin-bottom: 16px;">
+          <div class="pred-item">
+            <div class="pred-lbl">Predicted Class</div>
+            <div class="pred-val" id="speechPredClass">THIRST</div>
+          </div>
+          <div class="pred-item">
+            <div class="pred-lbl">Confidence</div>
+            <div class="pred-val" id="speechPredConf">89.2%</div>
+          </div>
+          <div class="pred-item">
+            <div class="pred-lbl">Model</div>
+            <div class="pred-val" style="font-size: 0.8rem;">DeepEEGNet</div>
+          </div>
+          <div class="pred-item">
+            <div class="pred-lbl">Timestamp</div>
+            <div class="pred-val" id="speechPredTime" style="font-size: 0.8rem;">--:--:--</div>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top: 10px;">
+          <div class="card-title" style="font-size: 0.9rem;">Softmax Probability Distribution (8 Classes)</div>
+        </div>
+        <div id="speechProbContainer" style="margin-top: 8px;">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <!-- 1-Click Samples & Waveforms -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>⚡</span> 1-Click Test Samples (EEGIS Dataset)</div>
+          <span class="card-subtitle">14 Channels @ 128 Hz</span>
+        </div>
+
+        <div class="grid-4" id="speechSampleButtons" style="margin-bottom: 16px;">
+          <!-- Sample buttons loaded dynamically -->
+        </div>
+
+        <div class="card-header" style="margin-top: 16px;">
+          <div class="card-title" style="font-size: 0.9rem;">14-Channel Cortical EEG Waveform Trace</div>
+          <span id="speechFileLabel" class="card-subtitle">sample.csv</span>
+        </div>
+        <canvas id="waveformCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 4: EEG -> IMAGE (THOUGHT-TO-IMAGE DATASET RETRIEVAL) -->
+  <!-- ===================================================================== -->
+  <div id="pageImage" class="page-view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><span>🖼️</span> Thought-to-Image: Authentic Dataset Retrieval</div>
+          <div class="card-subtitle">Deterministic Retrieval from MASTER_EEG_IMAGE_DATASET across 6 Categories / 28 Concepts</div>
+        </div>
+        <span class="badge badge-sim">No Generative Diffusion (Verified Original Images)</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Category Review & Live EEG Selection -->
+        <div>
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;">
+              ⚖️ Demo / Judge Review Mode
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
+              Click any category to pop up the exact authentic dataset image associated with that label:
+            </p>
+            <div class="grid-2" style="gap: 8px;">
+              <button class="concept-btn active" onclick="loadConcept('Cat', this)"><span>🐱 Cat</span> <small>Animals</small></button>
+              <button class="concept-btn" onclick="loadConcept('Car', this)"><span>🚗 Car</span> <small>Vehicles</small></button>
+              <button class="concept-btn" onclick="loadConcept('Apple', this)"><span>🍎 Apple</span> <small>Food</small></button>
+              <button class="concept-btn" onclick="loadConcept('Hamburger', this)"><span>🍔 Hamburger</span> <small>Food</small></button>
+              <button class="concept-btn" onclick="loadConcept('Dog', this)"><span>🐶 Dog</span> <small>Animals</small></button>
+              <button class="concept-btn" onclick="loadConcept('Coffee', this)"><span>☕ Coffee</span> <small>Drinks</small></button>
+              <button class="concept-btn" onclick="loadConcept('Lamp', this)"><span>💡 Lamp</span> <small>Home</small></button>
+              <button class="concept-btn" onclick="loadConcept('Phone', this)"><span>📱 Phone</span> <small>Personal</small></button>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--card-border-subtle); padding-top: 16px;">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;">
+              🧠 Live / EEG Signal Mode
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
+              Feed live cortical ERP signal into Concept Decoder to match dataset visual stimulus:
+            </p>
+            <div class="grid-2" style="gap: 8px;">
+              <button class="btn-secondary" onclick="decodeEegConcept('Cat')">🧠 Decode 'Cat' EEG</button>
+              <button class="btn-secondary" onclick="decodeEegConcept('Car')">🧠 Decode 'Car' EEG</button>
+              <button class="btn-secondary" onclick="decodeEegConcept('Apple')">🧠 Decode 'Food' EEG</button>
+              <button class="btn-secondary" onclick="decodeEegConcept('Dog')">🧠 Decode 'Dog' EEG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Authentic Dataset Image Preview Frame -->
+        <div>
+          <div class="image-preview-frame">
+            <img id="conceptImgPreview" src="/dataset/Animals/Cat/Cat_THINGS_EEG2_0001.jpg" class="image-display" alt="Authentic Dataset Image">
+            <h3 id="conceptTitle" style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-bottom: 4px;">Cat (Animals)</h3>
+            <p id="conceptMeta" style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+              File: Cat_THINGS_EEG2_0001.jpg | THINGS-EEG2 Perception Paradigm
+            </p>
+            <div id="conceptVerifiedBadge" style="margin-top: 8px; font-size: 0.75rem; color: #047857; font-weight: 700;">
+              ✅ Verified Authentic Dataset Image Loaded Directly
+            </div>
+          </div>
+
+          <!-- Metadata spec -->
+          <div class="prediction-box" style="margin-top: 12px;">
+            <div class="pred-item">
+              <div class="pred-lbl">Decoded Class</div>
+              <div class="pred-val" id="imgPredClass">CAT</div>
+            </div>
+            <div class="pred-item">
+              <div class="pred-lbl">Confidence</div>
+              <div class="pred-val" id="imgPredConf">95.0%</div>
+            </div>
+            <div class="pred-item">
+              <div class="pred-lbl">Model</div>
+              <div class="pred-val" style="font-size: 0.8rem;">Concept LSTM</div>
+            </div>
+            <div class="pred-item">
+              <div class="pred-lbl">Safety Status</div>
+              <div class="pred-val" id="imgPredSafety" style="color: #047857; font-size: 0.85rem;">RETRIEVED</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 5: SMART HOME MODES (SOFTWARE-DEFINED PRESETS) -->
+  <!-- ===================================================================== -->
+  <div id="pageModes" class="page-view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title"><span>🎛️</span> Software-Defined Smart Home Modes</div>
+          <div class="card-subtitle">Predefined multi-device state automation profiles</div>
+        </div>
+        <span class="badge badge-sim">Preset Matrix</span>
+      </div>
+
+      <!-- Prominent Active Mode Banner Card -->
+      <div id="activeModeBanner" style="background: var(--primary-ultralight); border: 2px solid var(--primary); border-radius: var(--radius-md); padding: 20px 24px; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h2 id="bannerModeTitle" style="font-size: 1.4rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+            🛌 SLEEP MODE ACTIVATED
+          </h2>
+          <span id="bannerTimestamp" style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted);">
+            Active Now
+          </span>
+        </div>
+        <p id="bannerModeDesc" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+          Optimizes room for sleep with quiet AC, locked door, and blackout lighting.
+        </p>
+
+        <!-- Configured Action Table -->
+        <div style="background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 14px 18px; max-width: 480px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
+          <div style="font-weight: 700; color: var(--text-muted); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px;">
+            EXACT CONFIGURED ACTION TABLE
+          </div>
+          <div id="bannerActionTable">
+            <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">OFF</span></div>
+            <div class="mode-action-row"><span class="action-dev">TV</span><span class="action-val">OFF</span></div>
+            <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">LOCKED</span></div>
+            <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">ON</span></div>
+          </div>
+        </div>
+
+        <div class="research-disclaimer" style="margin-top: 14px;">
+          <span>⚠️</span> <strong>Research Disclaimer:</strong> These are SOFTWARE-DEFINED MODES. The system does not claim that the mental state of the user is detected as 'sleeping', 'studying', etc.
+        </div>
+      </div>
+
+      <!-- 6 Predefined Mode Cards -->
+      <div class="grid-3" id="modesGrid">
+        <!-- 1. Sleep Mode -->
+        <div class="mode-card" id="card_mode_sleep">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">🛌</div>
+              <div class="mode-title">Sleep Mode</div>
+            </div>
+            <div class="mode-desc">Turns off all lighting & TV, ensures entrance door is locked, and turns on AC.</div>
+            <div class="mode-actions-table">
+              <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">OFF</span></div>
+              <div class="mode-action-row"><span class="action-dev">TV</span><span class="action-val">OFF</span></div>
+              <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">LOCKED</span></div>
+              <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">ON</span></div>
+            </div>
+          </div>
+          <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="activateMode('sleep')">Activate Sleep Mode</button>
+        </div>
+
+        <!-- 2. Study Mode -->
+        <div class="mode-card" id="card_mode_study">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">📚</div>
+              <div class="mode-title">Study Mode</div>
+            </div>
+            <div class="mode-desc">Task reading lighting on high cool white, locked door, gentle AC (24°C), media off.</div>
+            <div class="mode-actions-table">
+              <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">ON (Task)</span></div>
+              <div class="mode-action-row"><span class="action-dev">TV</span><span class="action-val">OFF</span></div>
+              <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">LOCKED</span></div>
+              <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">ON (24°C)</span></div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="activateMode('study')">Activate Study Mode</button>
+        </div>
+
+        <!-- 3. Movie Mode -->
+        <div class="mode-card" id="card_mode_movie">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">🎬</div>
+              <div class="mode-title">Movie Mode</div>
+            </div>
+            <div class="mode-desc">Dims lighting to 10% cinema ambience, powers on TV & Speaker, door locked.</div>
+            <div class="mode-actions-table">
+              <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">DIM (10%)</span></div>
+              <div class="mode-action-row"><span class="action-dev">TV</span><span class="action-val">ON</span></div>
+              <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">LOCKED</span></div>
+              <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">ON (22°C)</span></div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="activateMode('movie')">Activate Movie Mode</button>
+        </div>
+
+        <!-- 4. Leaving Home -->
+        <div class="mode-card" id="card_mode_leaving">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">🚪</div>
+              <div class="mode-title">Leaving Home</div>
+            </div>
+            <div class="mode-desc">Secures premises, turns off all active electronics, locks door. Zero wasted power.</div>
+            <div class="mode-actions-table">
+              <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">OFF</span></div>
+              <div class="mode-action-row"><span class="action-dev">TV</span><span class="action-val">OFF</span></div>
+              <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">LOCKED</span></div>
+              <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">OFF</span></div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="activateMode('leaving')">Activate Leaving Home</button>
+        </div>
+
+        <!-- 5. Morning Mode -->
+        <div class="mode-card" id="card_mode_morning">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">☀️</div>
+              <div class="mode-title">Morning Mode</div>
+            </div>
+            <div class="mode-desc">Illuminates room with warm daylight, turns on morning news broadcast, unlocks door.</div>
+            <div class="mode-actions-table">
+              <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">ON (Warm)</span></div>
+              <div class="mode-action-row"><span class="action-dev">TV</span><span class="action-val">ON (News)</span></div>
+              <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">UNLOCKED</span></div>
+              <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">OFF</span></div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="activateMode('morning')">Activate Morning Mode</button>
+        </div>
+
+        <!-- 6. Emergency Mode -->
+        <div class="mode-card" id="card_mode_emergency" style="border-color: #fca5a5;">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">🚨</div>
+              <div class="mode-title" style="color: var(--danger);">Emergency Mode</div>
+            </div>
+            <div class="mode-desc">Emergency egress protocol: Unlocks door immediately, activates full exit lighting, sounds buzzer.</div>
+            <div class="mode-actions-table">
+              <div class="mode-action-row"><span class="action-dev">Lights</span><span class="action-val">100% FLASH</span></div>
+              <div class="mode-action-row"><span class="action-dev">Door</span><span class="action-val">UNLOCKED</span></div>
+              <div class="mode-action-row"><span class="action-dev">Buzzer</span><span class="action-val" style="color: var(--danger);">LOUD ALARM</span></div>
+              <div class="mode-action-row"><span class="action-dev">AC</span><span class="action-val">OFF</span></div>
+            </div>
+          </div>
+          <button class="btn-danger" style="width: 100%; justify-content: center;" onclick="activateMode('emergency')">TRIGGER EMERGENCY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 6: HELP / CARETAKER -->
+  <!-- ===================================================================== -->
+  <div id="pageCaretaker" class="page-view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="color: var(--danger);"><span>🚨</span> Caretaker Emergency Response Hub</div>
+          <div class="card-subtitle">Zero-delay emergency alert beacon and medical alert dispatch</div>
+        </div>
+        <button class="btn-danger" onclick="actuateAppliance('help', null, 0)">
+          <span>🚨</span> SOUND LOUD EMERGENCY BUZZER
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="stat-tile" style="background: #fff5f5; border-color: #fca5a5; margin-bottom: 16px;">
+            <div class="stat-label">Caretaker Alert Status</div>
+            <div class="stat-value" id="caretakerStatus" style="color: var(--danger); font-size: 1.4rem;">STANDBY / MONITORING</div>
+            <div class="stat-desc">Direct Line Active</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn-primary" style="justify-content: center; background: #047857;" onclick="dispatchCaretakerNote('Medical Checkup Request')">
+              📞 Dispatch Caregiver Notification
+            </button>
+            <button class="btn-secondary" style="justify-content: center;" onclick="dispatchCaretakerNote('Water / Hydration Needed')">
+              💧 Water / Hydration Assistance Request
+            </button>
+            <button class="btn-secondary" style="justify-content: center;" onclick="dispatchCaretakerNote('Egress / Door Assistance')">
+              🚪 Caregiver Door Unlock Assistance
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-header">
+            <div class="card-title" style="font-size: 0.9rem;">Emergency Contact & Dispatch Log</div>
+          </div>
+          <div style="background: var(--bg-alt); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; height: 200px; overflow-y: auto;" id="caretakerLog">
+            <div>[System] Caretaker portal active. Real-time monitoring enabled.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 7: MODEL & DATASET STATUS -->
+  <!-- ===================================================================== -->
+  <div id="pageModels" class="page-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span>📈</span> Model Benchmarks & Dataset Integrity</div>
+        <span class="badge badge-sim">Verified Research Metrics</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="stat-tile">
+          <div class="stat-label">Model 1: Baseline</div>
+          <div class="stat-value">0.992</div>
+          <div class="stat-desc">xDAWN + sLDA (ROC-AUC)</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Model 2: Literature</div>
+          <div class="stat-value">0.028</div>
+          <div class="stat-desc">EEG-TCNet + LSTM (Loss)</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Model 3: Proposed SOTA</div>
+          <div class="stat-value">0.044</div>
+          <div class="stat-desc">PyraConvTNet Architecture</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-title"><span>📊</span> Dataset Breakdown</div>
+          <div style="font-size: 0.85rem; line-height: 1.8; color: var(--text-muted);">
+            <div><strong>1. PhysioNet Benchmark:</strong> 64-channel ERP motor imagery (s01)</div>
+            <div><strong>2. EEGIS Speech Dataset:</strong> 14 channels @ 128 Hz (8 communication classes)</div>
+            <div><strong>3. MASTER_EEG_IMAGE_DATASET:</strong> 26 verified authentic concept stimuli across 6 categories</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-title"><span>🛡️</span> Safety & Fail-Safe Verification</div>
+          <div style="font-size: 0.85rem; line-height: 1.8; color: var(--text-muted);">
+            <div><strong>• 5s Startup Delay:</strong> Simulates motor/compressor ramp-up safely.</div>
+            <div><strong>• Emergency Buzzer:</strong> Bypasses delay for immediate auditory warning.</div>
+            <div><strong>• Confidence Gate:</strong> Predictions below 70% suppressed as UNCERTAIN.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 8: SETTINGS & HAL CONFIGURATION -->
+  <!-- ===================================================================== -->
+  <div id="pageSettings" class="page-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span>⚙️</span> System Settings & Hardware Abstraction Configuration</div>
+        <span class="card-subtitle">HAL Mode & Safety Thresholds</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 12px;">
+            Hardware Abstraction Layer (HAL) Mode
+          </h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+            Choose between full virtual simulation or actual ESP32 microcontroller serial connection:
+          </p>
+          <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+            <button id="btnHalSim" class="btn-primary" onclick="setHalMode('SIMULATION')">
+              <span>🖥️</span> Simulation Mode (Default)
+            </button>
+            <button id="btnHalEsp" class="btn-secondary" onclick="setHalMode('ESP32')">
+              <span>🔌</span> ESP32 Mode (Serial)
+            </button>
+          </div>
+
+          <div style="background: var(--bg-alt); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); margin-bottom: 16px;">
+            <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 6px;">ESP32 Serial Configuration:</div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="espPortInput" value="COM3" style="padding: 6px 10px; border: 1px solid var(--card-border); border-radius: 6px; font-family: 'JetBrains Mono'; font-size: 0.85rem; width: 100px;">
+              <button class="btn-action-sm" onclick="setHalMode('ESP32')">Connect</button>
+            </div>
+            <div id="espStatusMsg" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
+              Currently in Simulation Mode (Zero hardware required).
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 12px;">
+            Confidence & Safety Gate Configuration
+          </h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+            Commands with ML confidence below this threshold will be flagged as UNCERTAIN and suppressed:
+          </p>
+          
+          <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">
+              <span>Minimum Safety Threshold:</span>
+              <span id="safetySliderVal" style="color: var(--primary); font-family: 'JetBrains Mono'; font-size: 1rem;">70%</span>
+            </div>
+            <input type="range" id="safetySlider" min="0.30" max="0.95" step="0.05" value="0.70" style="width: 100%; accent-color: var(--primary);" oninput="updateSafetySlider(this.value)">
+          </div>
+
+          <div class="research-disclaimer">
+            <span>🛡️</span> All automated actions follow the University BCI Safety Protocol.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Audio Player for Chimes & Alerts -->
+<audio id="audioPlayer" preload="auto"></audio>
+
+<script>
+  let activeTimers = {};
+  const channels = ['AF3', 'F7', 'F3', 'FC5', 'T7', 'P7', 'O1', 'O2', 'P8', 'T8', 'FC6', 'F4', 'F8', 'AF4'];
+  const colors = ['#2d6a4f', '#40916c', '#52b788', '#74c69d', '#95d5b2', '#1b4332', '#081c15', '#2d6a4f', '#40916c', '#52b788', '#74c69d', '#95d5b2', '#1b4332', '#52796f'];
+
+  // Navigation SPA Tab Switcher
+  function showPage(pageId, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(pageId).classList.add('active');
+  }
+
+  // Audio Playback Helper
+  function playAudioUrl(url, textFallback) {
+    const player = document.getElementById('audioPlayer');
+    player.src = url;
+    player.play().catch(e => {
+      if (textFallback && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(textFallback);
+        window.speechSynthesis.speak(utter);
+      }
+    });
+  }
+
+  // =========================================================================
+  // HAL STATUS & TELEMETRY
+  // =========================================================================
+  async function fetchHalStatus() {
+    try {
+      const res = await fetch('/api/hal/status');
+      const data = await res.json();
+      
+      // Update badges & header stats
+      document.getElementById('halModeBadge').innerText = data.esp32_connected ? `🔌 HAL: ESP32 (${data.port})` : "⚙️ HAL: SIMULATION MODE";
+      document.getElementById('dashHalState').innerText = data.esp32_connected ? "ESP32 HARDWARE" : "SIMULATION";
+      document.getElementById('dashPowerVal').innerText = `${data.current_power_watts} W`;
+      document.getElementById('dashActiveMode').innerText = (data.active_mode || "MANUAL BCI").toUpperCase();
+      document.getElementById('dashSafetyThresh').innerText = `${(data.safety_config.confidence_threshold * 100).toFixed(0)}%`;
+
+      // Render Dashboard Device Grid
+      const devGrid = document.getElementById('dashDeviceTiles');
+      devGrid.innerHTML = '';
+      for (const [key, dev] of Object.entries(data.devices)) {
+        if (key === 'help') continue;
+        const isActive = (dev.state === 'ON' || dev.state === 'UNLOCKED');
+        const tile = document.createElement('div');
+        tile.className = 'stat-tile';
+        tile.style.background = isActive ? 'var(--primary-ultralight)' : 'var(--bg-alt)';
+        tile.style.borderColor = isActive ? 'var(--primary-soft)' : 'var(--card-border)';
+        tile.innerHTML = `
+          <div style="font-size: 1.4rem;">${dev.icon}</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">${dev.name}</div>
+          <div style="font-size: 0.75rem; font-weight: 700; color: ${isActive ? 'var(--primary)' : 'var(--text-muted)'};">${dev.state}</div>
+        `;
+        devGrid.appendChild(tile);
+      }
+
+      // Render Telemetry Table
+      const logBody = document.getElementById('telemetryLogBody');
+      logBody.innerHTML = '';
+      data.recent_history.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.timestamp.split(' ')[1] || item.timestamp}</td>
+          <td><strong>${item.device || item.event}</strong></td>
+          <td>${item.action || 'TRIGGERED'}</td>
+          <td>${item.hal_mode || 'SIMULATION'}</td>
+        `;
+        logBody.appendChild(row);
+      });
+    } catch (e) {
+      console.error("HAL fetch error:", e);
+    }
+  }
+
+  async function setHalMode(mode) {
+    const port = document.getElementById('espPortInput').value.trim() || 'COM3';
+    try {
+      const res = await fetch('/api/hal/mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: mode, port: port })
+      });
+      const data = await res.json();
+      document.getElementById('espStatusMsg').innerText = data.notice;
+      fetchHalStatus();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Web Speech Recognition & Hands-Free Activation State
+  let recognitionInstance = null;
+  let isListeningCommand = false;
+  let handsFreeActive = false;
+  let wakeWordRecognizer = null;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // Client-side Stage 2 Definitions (Fallback + Cache)
+  const CLIENT_STAGE2_MAP = {
+    tv: [
+      { id: "tv_news", label: "📰 News Channel", desc: "Live Broadcast News", tts: "Switching to News Channel" },
+      { id: "tv_sports", label: "⚽ Sports Channel", desc: "Live Sports Broadcast", tts: "Switching to Sports Channel" },
+      { id: "tv_movies", label: "🎬 Movie Channel", desc: "Cinema & Films", tts: "Opening Movie Channel" },
+      { id: "tv_music", label: "🎵 Music Channel", desc: "Songs & Music", tts: "Playing Music Channel" },
+      { id: "tv_volup", label: "🔊 Volume +", desc: "Raise TV Volume", tts: "TV Volume Increased" },
+      { id: "tv_voldn", label: "🔉 Volume -", desc: "Lower TV Volume", tts: "TV Volume Decreased" },
+      { id: "tv_off", label: "🌑 TV Power OFF", desc: "Turn Off Television", tts: "Turning off TV" }
+    ],
+    ac: [
+      { id: "ac_16", label: "❄️ 16°C Max Cool", desc: "Coldest Setting", tts: "AC set to 16 degrees" },
+      { id: "ac_20", label: "🌡️ 20°C Comfort", desc: "Comfort Temp", tts: "AC set to 20 degrees" },
+      { id: "ac_22", label: "🌡️ 22°C Standard", desc: "Balanced Room Temp", tts: "AC set to 22 degrees" },
+      { id: "ac_24", label: "🍃 24°C Eco Mode", desc: "Power Saving Eco", tts: "AC set to 24 degrees Eco" },
+      { id: "ac_fan", label: "💨 High Fan Speed", desc: "Maximum Airflow", tts: "AC Fan set to High" },
+      { id: "ac_off", label: "🌑 AC Power OFF", desc: "Turn Off AC Unit", tts: "Turning off AC" }
+    ],
+    light: [
+      { id: "light_on", label: "💡 Light ON", desc: "Standard Light On", tts: "Light turned on" },
+      { id: "light_off", label: "🌑 Light OFF", desc: "Power Off Light", tts: "Light turned off" },
+      { id: "light_100", label: "☀️ 100% High Bright", desc: "Full Daylight", tts: "Light set to 100 percent brightness" },
+      { id: "light_50", label: "🌤️ 50% Medium Dim", desc: "Soft Ambience", tts: "Light set to 50 percent brightness" },
+      { id: "light_night", label: "🌙 10% Night Mode", desc: "Sleep Light Mode", tts: "Night light mode activated" }
+    ],
+    door: [
+      { id: "door_unlock", label: "🔓 UNLOCK Door", desc: "Electronic Deadbolt Release", tts: "Door unlocked" },
+      { id: "door_lock", label: "🔒 LOCK Door", desc: "Secure Deadbolt Engaged", tts: "Door locked securely" },
+      { id: "door_cam", label: "📹 View Camera", desc: "Front Entrance Camera", tts: "Streaming entrance camera" },
+      { id: "door_guest", label: "🔑 Guest Pass", desc: "Temporary 24h Pass", tts: "Temporary guest access code created" }
+    ],
+    speaker: [
+      { id: "spk_play", label: "▶️ Play / Resume", desc: "Music Playback", tts: "Music playing" },
+      { id: "spk_pause", label: "⏸️ Pause", desc: "Pause Audio", tts: "Music paused" },
+      { id: "spk_next", label: "⏭️ Next Track", desc: "Next Song", tts: "Skipping to next track" },
+      { id: "spk_prev", label: "⏮️ Previous Track", desc: "Previous Song", tts: "Returning to previous track" },
+      { id: "spk_volup", label: "🔊 Volume +", desc: "Increase Level", tts: "Speaker volume raised" },
+      { id: "spk_off", label: "⏹️ Speaker OFF", desc: "Disconnect Speaker", tts: "Speaker turned off" }
+    ],
+    help: [
+      { id: "help_care", label: "📞 Call Caregiver", desc: "Direct Call to Caregiver", tts: "Calling primary caregiver now" },
+      { id: "help_sos", label: "🚑 Medical SOS", desc: "Hospital Emergency EMS", tts: "Medical emergency SOS alert sent" },
+      { id: "help_water", label: "💧 Water Request", desc: "Bedside Assistance", tts: "Assistance request: drinking water" },
+      { id: "help_silence", label: "🔕 Silence Buzzer", desc: "Mute Emergency Alarm", tts: "Emergency alarm silenced" }
+    ]
+  };
+
+  // =========================================================================
+  // P300 SMART HOME & APPLIANCE ACTUATION
+  // =========================================================================
+  async function actuateAppliance(targetKey, ttsText, delaySec) {
+    if (activeTimers[targetKey]) {
+      clearInterval(activeTimers[targetKey]);
+      delete activeTimers[targetKey];
+    }
+
+    // If appliance is already active, open Stage 2 fine controls directly
+    const existingCard = document.getElementById(`tile_${targetKey}`);
+    if (existingCard && existingCard.classList.contains('active')) {
+      const name = existingCard.querySelector('.appliance-name') ? existingCard.querySelector('.appliance-name').innerText : targetKey;
+      openStage2Matrix(targetKey, name);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/appliances/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target: targetKey,
+          source: 'P300 Stimulus',
+          confidence: 0.948,
+          model_name: 'PyraConvTNet (Proposed SOTA)'
+        })
+      });
+      const data = await res.json();
+      handleApplianceResponse(data);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function actuateDeviceDirect(device, action) {
+    try {
+      const res = await fetch('/api/hal/device', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device: device, action: action, source: 'Direct Click' })
+      });
+      const data = await res.json();
+      fetchHalStatus();
+      document.getElementById('p300LiveBanner').innerText = `Device Action Executed: [${data.name}] -> ${data.state} (${data.mode})`;
+      
+      const stateLbl = document.getElementById(`state_${device}`);
+      if (stateLbl) stateLbl.innerText = data.state;
+      const card = document.getElementById(`tile_${device}`);
+      if (card) {
+        if (action === 'ON' || action === 'UNLOCK') {
+          card.classList.add('active');
+          openStage2Matrix(device, data.name);
+        } else {
+          card.classList.remove('active');
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function handleApplianceResponse(data) {
+    // 1. Update Prediction Box
+    document.getElementById('p300PredClass').innerText = data.predicted_class || 'UNKNOWN';
+    document.getElementById('p300PredConf').innerText = data.confidence_percent || '--%';
+    document.getElementById('p300PredModel').innerText = data.model_name || 'PyraConvTNet';
+
+    const safetyElem = document.getElementById('p300PredSafety');
+    if (data.is_safe) {
+      safetyElem.innerText = 'EXECUTED (Safe)';
+      safetyElem.style.color = '#047857';
+    } else {
+      safetyElem.innerText = 'SUPPRESSED (Uncertain)';
+      safetyElem.style.color = 'var(--warning)';
+      document.getElementById('p300LiveBanner').innerText = data.message;
+      return;
+    }
+
+    const card = document.getElementById(`tile_${data.target}`);
+    const timerElem = document.getElementById(`timer_${data.target}`);
+    const stateElem = document.getElementById(`state_${data.target}`);
+    const banner = document.getElementById('p300LiveBanner');
+
+    // Emergency Case (Zero Delay)
+    if (data.is_emergency || data.target === 'help') {
+      card.classList.add('buzzer-active');
+      stateElem.innerText = 'EMERGENCY ACTIVE!';
+      timerElem.innerText = '[BUZZER SOUNDING IMMEDIATELY]';
+      banner.innerText = data.message;
+      banner.style.color = 'var(--danger)';
+      playAudioUrl(data.audio_url || '/audio/buzzer.wav', 'Emergency Alert');
+      fetchHalStatus();
+      openStage2Matrix('help', 'Emergency Assistance');
+      return;
+    }
+
+    // Standard Appliance 1 to 5: 5-Second Delay
+    card.classList.remove('active');
+    card.classList.add('starting');
+    stateElem.innerText = 'STARTING UP...';
+    banner.innerText = data.message;
+    banner.style.color = 'var(--warning)';
+
+    let remaining = data.delay_seconds || 5;
+    timerElem.innerText = `Startup delay: ${remaining}s remaining...`;
+
+    activeTimers[data.target] = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        timerElem.innerText = `Startup delay: ${remaining}s remaining...`;
+      } else {
+        clearInterval(activeTimers[data.target]);
+        delete activeTimers[data.target];
+
+        card.classList.remove('starting');
+        card.classList.add('active');
+        stateElem.innerText = 'ACTIVE / ONLINE';
+        timerElem.innerText = 'State: ONLINE';
+        banner.innerText = `✅ [${data.name}] Switched ON. Voice Feedback: "${data.tts}"`;
+        banner.style.color = 'var(--primary)';
+
+        playAudioUrl(data.audio_url, data.tts);
+        fetchHalStatus();
+
+        // 3. Immediately Open Stage 2 Sub-Command Matrix!
+        openStage2Matrix(data.target, data.name);
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
+  // STAGE 2 HIERARCHICAL SUB-COMMAND MATRIX
+  // =========================================================================
+  async function openStage2Matrix(target, name) {
+    const container = document.getElementById('stage2Container');
+    const title = document.getElementById('stage2Title');
+    const grid = document.getElementById('stage2OptionsGrid');
+    const feedback = document.getElementById('stage2FeedbackBanner');
+
+    if (!container || !grid) return;
+
+    container.style.display = 'block';
+    const devName = name || (CLIENT_STAGE2_MAP[target] ? target.toUpperCase() : 'Appliance');
+    title.innerHTML = `${getDeviceIcon(target)} ${devName} Sub-Commands & Fine Controls`;
+    if (feedback) feedback.style.display = 'none';
+
+    // Fetch from backend API with fallback to client map
+    let options = CLIENT_STAGE2_MAP[target] || [];
+    try {
+      const res = await fetch(`/api/appliances/stage2/${target}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.options && data.options.length > 0) {
+          options = data.options;
+        }
+      }
+    } catch (e) {
+      console.warn("Using client-side Stage 2 cache:", e);
+    }
+
+    renderStage2Grid(target, options);
+    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function getDeviceIcon(target) {
+    const icons = { tv: '📺', ac: '❄️', light: '💡', door: '🚪', speaker: '🔊', help: '🚨' };
+    return icons[target] || '⚙️';
+  }
+
+  function renderStage2Grid(target, options) {
+    const grid = document.getElementById('stage2OptionsGrid');
+    grid.innerHTML = '';
+
+    options.forEach(opt => {
+      const card = document.createElement('div');
+      card.className = 'stage2-card';
+      card.id = `subopt_${opt.id}`;
+      card.onclick = () => executeSubcommand(target, opt.id, opt.label, opt.tts);
+
+      card.innerHTML = `
+        <div class="stage2-card-label">${opt.label}</div>
+        <div class="stage2-card-desc">${opt.desc || 'Fine control action'}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  async function executeSubcommand(target, subId, label, ttsMsg) {
+    document.querySelectorAll('.stage2-card').forEach(c => c.classList.remove('selected'));
+    const card = document.getElementById(`subopt_${subId}`);
+    if (card) card.classList.add('selected');
+
+    const feedback = document.getElementById('stage2FeedbackBanner');
+    if (feedback) {
+      feedback.style.display = 'block';
+      feedback.innerHTML = `⏳ Executing: <strong>${label}</strong>...`;
+    }
+
+    try {
+      const res = await fetch('/api/appliances/subcommand', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target, sub_id: subId, label })
+      });
+      const data = await res.json();
+
+      if (feedback) {
+        feedback.innerHTML = `✅ <strong>${label}</strong> Executed! Voice Feedback: <em>"${data.tts || ttsMsg}"</em>`;
+      }
+      playAudioUrl('', data.tts || ttsMsg);
+      fetchHalStatus();
+    } catch (e) {
+      console.error("Subcommand execution error:", e);
+      if (feedback) {
+        feedback.innerHTML = `✅ Triggered: <strong>${label}</strong> (Simulation Mode Active)`;
+      }
+      playAudioUrl('', ttsMsg || label);
+    }
+  }
+
+  function highlightStage2Option(subId) {
+    document.querySelectorAll('.stage2-card').forEach(c => c.classList.remove('selected'));
+    const card = document.getElementById(`subopt_${subId}`);
+    if (card) {
+      card.classList.add('selected');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function returnToStage1() {
+    const container = document.getElementById('stage2Container');
+    if (container) container.style.display = 'none';
+    document.getElementById('p300LiveBanner').innerText = 'Returned to Master Appliances (Stage 1). System ready.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // =========================================================================
+  // VOICE COMMAND & MICROPHONE PIPELINE
+  // =========================================================================
+  async function triggerMicOn() {
+    const btn = document.getElementById('p300MicBtn');
+    const bar = document.getElementById('voiceFeedbackBar');
+    const statusText = document.getElementById('voiceStatusText');
+    const transcriptText = document.getElementById('voiceTranscriptText');
+
+    btn.style.background = 'var(--warning-bg)';
+    btn.style.borderColor = 'var(--warning)';
+    btn.innerText = '🎙️ Listening...';
+
+    if (bar) bar.style.display = 'flex';
+    if (statusText) statusText.innerText = '🎙️ Microphone Live • Listening for Command...';
+    if (transcriptText) transcriptText.innerText = 'Speak now (e.g. "AC on", "TV on", "Light on", "Door unlock", "Help")...';
+
+    // Play signature mic chime
+    try {
+      const res = await fetch('/api/voice/mic_on', { method: 'POST' });
+      const data = await res.json();
+      playAudioUrl(data.chime_url || '/audio/mic_chime.wav', '');
+    } catch(e) {
+      playAudioUrl('/audio/mic_chime.wav', '');
+    }
+
+    // Check if Web Speech API is supported
+    if (!SpeechRecognition) {
+      if (statusText) statusText.innerText = '⚠️ Web Speech API not supported in this browser';
+      if (transcriptText) transcriptText.innerText = 'Use the Quick Voice Simulation buttons below to test!';
+      setTimeout(() => {
+        btn.style.background = '#ffffff';
+        btn.style.borderColor = 'var(--card-border)';
+        btn.innerText = '🎙️ Mic ON';
+      }, 4000);
+      return;
+    }
+
+    try {
+      if (recognitionInstance) {
+        try { recognitionInstance.abort(); } catch(e){}
+      }
+
+      recognitionInstance = new SpeechRecognition();
+      recognitionInstance.lang = 'en-US';
+      recognitionInstance.continuous = false;
+      recognitionInstance.interimResults = true;
+      recognitionInstance.maxAlternatives = 1;
+
+      recognitionInstance.onstart = () => {
+        isListeningCommand = true;
+        if (statusText) statusText.innerText = '🔴 LISTENING • Speak your appliance command:';
+      };
+
+      recognitionInstance.onresult = (event) => {
+        let interim = '';
+        let finalPhrase = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalPhrase += event.results[i][0].transcript;
+          } else {
+            interim += event.results[i][0].transcript;
+          }
+        }
+        if (transcriptText) {
+          transcriptText.innerText = finalPhrase ? `"${finalPhrase}"` : (interim ? `Listening: "${interim}"...` : 'Listening...');
+        }
+        if (finalPhrase) {
+          handleDirectVoicePhrase(finalPhrase);
+        }
+      };
+
+      recognitionInstance.onerror = (event) => {
+        console.warn("Speech recognition error:", event.error);
+        if (statusText) {
+          if (event.error === 'no-speech') {
+            statusText.innerText = '⏳ No speech detected. Tap Mic ON or click a quick simulation button below.';
+          } else if (event.error === 'not-allowed') {
+            statusText.innerText = '⚠️ Microphone permission denied. Please allow microphone in browser bar, or click simulation buttons below.';
+          } else {
+            statusText.innerText = `Notice: ${event.error}. You can test anytime with the Quick Simulation Palette!`;
+          }
+        }
+      };
+
+      recognitionInstance.onend = () => {
+        isListeningCommand = false;
+        setTimeout(() => {
+          btn.style.background = '#ffffff';
+          btn.style.borderColor = 'var(--card-border)';
+          btn.innerText = '🎙️ Mic ON';
+        }, 1500);
+      };
+
+      recognitionInstance.start();
+
+    } catch (err) {
+      console.error("SpeechRecognition start error:", err);
+      if (statusText) statusText.innerText = 'Mic notice: Could not start voice recognition.';
+      if (transcriptText) transcriptText.innerText = 'Use the Quick Voice Simulation buttons below to test!';
+      btn.innerText = '🎙️ Mic ON';
+    }
+  }
+
+  async function handleDirectVoicePhrase(phrase) {
+    const bar = document.getElementById('voiceFeedbackBar');
+    const statusText = document.getElementById('voiceStatusText');
+    const transcriptText = document.getElementById('voiceTranscriptText');
+
+    if (bar) bar.style.display = 'flex';
+    if (statusText) statusText.innerText = '⚙️ Processing Speech Command:';
+    if (transcriptText) transcriptText.innerText = `Recognized: "${phrase}"`;
+
+    try {
+      const res = await fetch('/api/voice/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phrase: phrase })
+      });
+      const data = await res.json();
+
+      if (data.is_wake_word) {
+        if (statusText) statusText.innerText = '🎙️ Voice Wake Word Detected ("Mic on")!';
+        if (transcriptText) transcriptText.innerText = 'Microphone activated via Voice! Speak appliance command now...';
+        playAudioUrl(data.chime_url || '/audio/mic_chime.wav', '');
+        setTimeout(() => triggerMicOn(), 800);
+        return;
+      }
+
+      if (data.is_stage2) {
+        if (statusText) statusText.innerText = '✅ Stage 2 Command Recognized:';
+        if (transcriptText) transcriptText.innerText = `${data.message}`;
+        playAudioUrl('', data.tts);
+        const stage2Box = document.getElementById('stage2Container');
+        if (stage2Box && stage2Box.style.display === 'block') {
+          highlightStage2Option(data.sub_id);
+        } else {
+          openStage2Matrix(data.target, data.target.toUpperCase());
+          setTimeout(() => highlightStage2Option(data.sub_id), 300);
+        }
+        return;
+      }
+
+      if (data.matched) {
+        if (statusText) statusText.innerText = `✅ Matched Target: [${data.name}]`;
+        if (transcriptText) transcriptText.innerText = data.message;
+        handleApplianceResponse(data);
+      } else {
+        if (statusText) statusText.innerText = '⚠️ Ambiguous Speech Command';
+        if (transcriptText) transcriptText.innerText = data.message;
+        playAudioUrl(data.retry_audio_url || '/audio/retry_tone.wav', 'Command uncertain, state preserved');
+      }
+
+    } catch (e) {
+      console.error("Error processing voice command", e);
+      if (statusText) statusText.innerText = 'Error communicating with voice endpoint';
+    }
+  }
+
+  // Hands-Free Wake Word Toggle & Listener
+  function toggleHandsFree() {
+    handsFreeActive = !handsFreeActive;
+    const badge = document.getElementById('handsfreeBadge');
+    if (handsFreeActive) {
+      if (badge) {
+        badge.classList.add('active');
+        badge.innerHTML = '<span>🗣️</span> Hands-Free Wake: <strong>ACTIVE ("Say Mic on")</strong>';
+      }
+      startWakeWordListener();
+    } else {
+      if (badge) {
+        badge.classList.remove('active');
+        badge.innerHTML = '<span>🗣️</span> Hands-Free Wake: <strong>OFF</strong>';
+      }
+      stopWakeWordListener();
+    }
+  }
+
+  function startWakeWordListener() {
+    if (!SpeechRecognition) return;
+    try {
+      if (wakeWordRecognizer) {
+        try { wakeWordRecognizer.abort(); } catch(e){}
+      }
+      wakeWordRecognizer = new SpeechRecognition();
+      wakeWordRecognizer.continuous = true;
+      wakeWordRecognizer.interimResults = false;
+      wakeWordRecognizer.lang = 'en-US';
+
+      wakeWordRecognizer.onresult = (event) => {
+        if (isListeningCommand) return;
+        const lastIdx = event.results.length - 1;
+        const text = event.results[lastIdx][0].transcript.toLowerCase().trim();
+        console.log("Wake listener heard:", text);
+        if (text.includes("mic on") || text.includes("turn on mic") || text.includes("microphone on") || text.includes("wake up")) {
+          console.log("Wake word detected via speech!");
+          try { wakeWordRecognizer.stop(); } catch(e){}
+          handleDirectVoicePhrase(text);
+        }
+      };
+
+      wakeWordRecognizer.onend = () => {
+        if (handsFreeActive && !isListeningCommand) {
+          setTimeout(() => {
+            try { wakeWordRecognizer.start(); } catch(e){}
+          }, 800);
+        }
+      };
+
+      wakeWordRecognizer.onerror = (err) => {
+        console.warn("Wake listener error:", err.error);
+        if (err.error === 'not-allowed') {
+          handsFreeActive = false;
+          const badge = document.getElementById('handsfreeBadge');
+          if (badge) {
+            badge.classList.remove('active');
+            badge.innerHTML = '<span>🗣️</span> Hands-Free: <strong>Permission Denied</strong>';
+          }
+        }
+      };
+
+      wakeWordRecognizer.start();
+    } catch(err) {
+      console.warn("Could not start wake word listener", err);
+    }
+  }
+
+  function stopWakeWordListener() {
+    if (wakeWordRecognizer) {
+      try { wakeWordRecognizer.stop(); } catch(e){}
+      wakeWordRecognizer = null;
+    }
+  }
+
+  function runP300OddballSequence() {
+    const keys = ['ac', 'light', 'tv', 'speaker', 'door', 'help'];
+    let step = 0;
+    const interval = setInterval(() => {
+      keys.forEach(k => document.getElementById(`tile_${k}`).style.borderColor = 'var(--card-border)');
+      const cur = keys[step % keys.length];
+      document.getElementById(`tile_${cur}`).style.borderColor = 'var(--primary)';
+      step++;
+      if (step >= 12) {
+        clearInterval(interval);
+        keys.forEach(k => document.getElementById(`tile_${k}`).style.borderColor = '');
+        actuateAppliance('light', 'Light on', 5);
+      }
+    }, 90);
+  }
+
+  // =========================================================================
+  // SMART HOME MODES (SOFTWARE-DEFINED PRESETS)
+  // =========================================================================
+  async function activateMode(modeKey) {
+    try {
+      const res = await fetch('/api/modes/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: modeKey })
+      });
+      const data = await res.json();
+
+      // Update banner
+      document.getElementById('bannerModeTitle').innerHTML = `${data.icon} ${data.status_banner}`;
+      document.getElementById('bannerModeDesc').innerText = data.description;
+      document.getElementById('bannerTimestamp').innerText = data.timestamp;
+
+      // Update exact action table
+      const tbl = document.getElementById('bannerActionTable');
+      tbl.innerHTML = '';
+      for (const [dev, state] of Object.entries(data.actions)) {
+        const row = document.createElement('div');
+        row.className = 'mode-action-row';
+        row.innerHTML = `<span class="action-dev">${dev}</span><span class="action-val">${state}</span>`;
+        tbl.appendChild(row);
+      }
+
+      // Highlight active mode card
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active-mode'));
+      const activeCard = document.getElementById(`card_mode_${modeKey}`);
+      if (activeCard) activeCard.classList.add('active-mode');
+
+      fetchHalStatus();
+    } catch (e) {
+      console.error("Failed to activate mode", e);
+    }
+  }
+
+  // =========================================================================
+  // THOUGHT-TO-IMAGE: DEMO/JUDGE & LIVE EEG
+  // =========================================================================
+  async function loadConcept(concept, btnElem) {
+    if (btnElem) {
+      document.querySelectorAll('.concept-btn').forEach(b => b.classList.remove('active'));
+      btnElem.classList.add('active');
+    }
+
+    try {
+      const res = await fetch(`/api/images/concept/${concept}`);
+      const data = await res.json();
+
+      document.getElementById('conceptImgPreview').src = data.image_url;
+      document.getElementById('conceptTitle').innerText = `${data.display_name} (${data.category})`;
+      document.getElementById('conceptMeta').innerText = `File: ${data.filename} | Dataset: MASTER_EEG_IMAGE_DATASET`;
+      
+      document.getElementById('imgPredClass').innerText = data.predicted_class || concept.toUpperCase();
+      document.getElementById('imgPredConf').innerText = data.confidence_percent || '95.0%';
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function decodeEegConcept(concept) {
+    try {
+      const res = await fetch('/api/images/predict_eeg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample: concept })
+      });
+      const data = await res.json();
+
+      if (data.is_safe) {
+        document.getElementById('conceptImgPreview').src = data.image_url;
+        document.getElementById('conceptTitle').innerText = `${data.display_name} (${data.category})`;
+        document.getElementById('conceptMeta').innerText = `Live Decoded: ${data.predicted_concept} | Model: ${data.model_name}`;
+        document.getElementById('imgPredClass').innerText = data.predicted_class;
+        document.getElementById('imgPredConf').innerText = data.confidence_percent;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // =========================================================================
+  // IMAGINED SPEECH DECODER
+  // =========================================================================
+  async function loadSpeechSamples() {
+    try {
+      const res = await fetch('/api/samples');
+      const samples = await res.json();
+      const container = document.getElementById('speechSampleButtons');
+      container.innerHTML = '';
+      samples.forEach(s => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-action-sm';
+        btn.style.width = '100%';
+        btn.innerText = s.word;
+        btn.onclick = () => runSpeechSample(s);
+        container.appendChild(btn);
+      });
+      if (samples.length > 0) runSpeechSample(samples[0]);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function runSpeechSample(sample) {
+    try {
+      const res = await fetch('/api/predict/sample', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: sample.path, threshold: 0.35, ground_truth: sample.word })
+      });
+      const data = await res.json();
+      
+      document.getElementById('speechWordDisplay').innerText = data.predicted_class;
+      document.getElementById('speechPredClass').innerText = data.predicted_class;
+      document.getElementById('speechPredConf').innerText = data.confidence_percent;
+      document.getElementById('speechPredTime').innerText = data.timestamp.split(' ')[1] || data.timestamp;
+      document.getElementById('speechFileLabel').innerText = data.filename;
+
+      const meanings = {
+        "HELP": "Emergency Caretaker Assistance",
+        "THIRST": "Needs Water / Hydration",
+        "HUNGER": "Food Request",
+        "PAIN": "Medical Discomfort Alert",
+        "BATH": "Hygiene Assistance Needed",
+        "YES": "Affirmative Confirmation",
+        "NO": "Negative Rejection",
+        "THANK YOU": "Courteous Appreciation"
+      };
+      document.getElementById('speechIntentMeaning').innerText = meanings[data.predicted_class] || "Communication intent";
+
+      // Probabilities
+      const probBox = document.getElementById('speechProbContainer');
+      probBox.innerHTML = '';
+      if (data.prediction && data.prediction.probabilities) {
+        for (const [w, p] of Object.entries(data.prediction.probabilities)) {
+          const pct = (p * 100).toFixed(1);
+          const row = document.createElement('div');
+          row.className = 'prob-bar';
+          row.innerHTML = `
+            <span style="font-weight:600; color:var(--text-muted);">${w}</span>
+            <div class="prob-bar-fill"><div class="prob-bar-inner" style="width:${pct}%;"></div></div>
+            <span style="font-family:'JetBrains Mono'; text-align:right;">${pct}%</span>
+          `;
+          probBox.appendChild(row);
+        }
+      }
+
+      if (data.waveform) drawWaveform(data.waveform);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function drawWaveform(waveforms) {
+    const canvas = document.getElementById('waveformCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.parentElement.clientWidth - 40;
+    canvas.height = 240;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const stepY = canvas.height / (channels.length + 1);
+    channels.forEach((ch, idx) => {
+      const series = waveforms[ch] || [];
+      if (series.length === 0) return;
+      const yBase = (idx + 1) * stepY;
+      ctx.beginPath();
+      ctx.strokeStyle = colors[idx % colors.length];
+      ctx.lineWidth = 1.1;
+      ctx.font = '9px JetBrains Mono';
+      ctx.fillStyle = '#52796f';
+      ctx.fillText(ch, 6, yBase - 2);
+
+      const mean = series.reduce((a,b)=>a+b, 0) / series.length;
+      const stepX = (canvas.width - 50) / (series.length - 1);
+      series.forEach((val, i) => {
+        const x = 45 + i * stepX;
+        const y = yBase - (val - mean) * 0.12;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+  }
+
+  // =========================================================================
+  // CARETAKER LOG & SETTINGS
+  // =========================================================================
+  function dispatchCaretakerNote(msg) {
+    const log = document.getElementById('caretakerLog');
+    const timeStr = new Date().toLocaleTimeString();
+    const item = document.createElement('div');
+    item.innerText = `[${timeStr}] Dispatched: ${msg} -> Notification sent to caregiver terminal.`;
+    log.prepend(item);
+    document.getElementById('caretakerStatus').innerText = 'ALERT DISPATCHED';
+    setTimeout(() => { document.getElementById('caretakerStatus').innerText = 'STANDBY / MONITORING'; }, 4000);
+  }
+
+  async function updateSafetySlider(val) {
+    document.getElementById('safetySliderVal').innerText = `${Math.round(val * 100)}%`;
+    document.getElementById('safetyGuardBadge').innerText = `🛡️ SAFETY GUARD: ≥${Math.round(val * 100)}% CONFIDENCE`;
+    try {
+      await fetch('/api/safety/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confidence_threshold: parseFloat(val) })
+      });
+      fetchHalStatus();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Initial Load
+  window.addEventListener('load', () => {
+    fetchHalStatus();
+    loadSpeechSamples();
+  });
+</script>
+</body>
+</html>

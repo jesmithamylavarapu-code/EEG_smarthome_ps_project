@@ -1,0 +1,26 @@
+{
+  "sampling_rate": 128,
+  "expected_samples": 128,
+  "channels": [
+    "AF3",
+    "F7",
+    "F3",
+    "FC5",
+    "T7",
+    "P7",
+    "O1",
+    "O2",
+    "P8",
+    "T8",
+    "FC6",
+    "F4",
+    "F8",
+    "AF4"
+  ],
+  "num_channels": 14,
+  "filter_lowcut": 0.5,
+  "filter_highcut": 40.0,
+  "filter_order": 4,
+  "notch_freq": 50.0,
+  "normalization": "channel-wise z-score"
+}

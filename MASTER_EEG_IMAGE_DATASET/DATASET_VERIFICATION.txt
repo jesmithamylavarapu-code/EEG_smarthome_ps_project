@@ -1,0 +1,41 @@
+MASTER EEG IMAGE DATASET
+========================
+
+Categories requested: 6
+Concepts requested: 28
+Concepts with original images: 26
+Concepts without verified images: 2
+
+FOUND CONCEPTS
+--------------
+Animals/Dog: 10 image(s)
+Animals/Bird: 10 image(s)
+Animals/Fish: 10 image(s)
+Animals/Cat: 1 image(s)
+Vehicles/Car: 50 image(s)
+Vehicles/Bicycle: 11 image(s)
+Vehicles/Bus: 20 image(s)
+Vehicles/Motorcycle: 10 image(s)
+Home/Chair: 30 image(s)
+Home/Cup: 20 image(s)
+Home/Lamp: 10 image(s)
+Home/Sofa: 20 image(s)
+Home/Door: 30 image(s)
+Personal_Objects/Watch: 20 image(s)
+Personal_Objects/Phone: 30 image(s)
+Personal_Objects/Scissors: 10 image(s)
+Food/Apple: 20 image(s)
+Food/Banana: 21 image(s)
+Food/Hamburger: 1 image(s)
+Food/French_Fries: 10 image(s)
+Food/Chocolate: 20 image(s)
+Food/Ice_Cream: 20 image(s)
+Food/Sandwich: 10 image(s)
+Food/Pistachios: 10 image(s)
+Food/Orange: 11 image(s)
+Drinks/Coffee: 41 image(s)
+
+MISSING CONCEPTS
+----------------
+Food/Potato_Chips
+Drinks/Orange_Juice
