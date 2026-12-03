@@ -1,0 +1,95 @@
+{
+  "erp_classes": {
+    "0": "Non-Target",
+    "1": "P300 Target"
+  },
+  "appliance_trigger_map": {
+    "1": "tv",
+    "2": "door",
+    "3": "light",
+    "4": "speaker",
+    "5": "ac",
+    "6": "help"
+  },
+  "appliance_details": {
+    "ac": {
+      "name": "AC",
+      "display_name": "Air Conditioner",
+      "announcement": "AC selected"
+    },
+    "light": {
+      "name": "Electric Light",
+      "display_name": "Electric Light",
+      "announcement": "Electric Light selected"
+    },
+    "tv": {
+      "name": "Television",
+      "display_name": "Television",
+      "announcement": "TV selected"
+    },
+    "speaker": {
+      "name": "Bluetooth Speaker",
+      "display_name": "Bluetooth Speaker",
+      "announcement": "Bluetooth Speaker selected"
+    },
+    "door": {
+      "name": "Door Lock",
+      "display_name": "Door Lock",
+      "announcement": "Door Lock selected"
+    },
+    "help": {
+      "name": "HELP / Emergency",
+      "display_name": "HELP / Emergency",
+      "announcement": "Emergency Help selected"
+    }
+  },
+  "canonical_channels": [
+    "Fp1",
+    "Fp2",
+    "AF3",
+    "AF4",
+    "F7",
+    "F3",
+    "Fz",
+    "F4",
+    "F8",
+    "FC5",
+    "FC1",
+    "FCz",
+    "FC2",
+    "C3",
+    "C1",
+    "Cz",
+    "C2",
+    "C4",
+    "CPz",
+    "Pz",
+    "FC6",
+    "T7",
+    "CP5",
+    "CP1",
+    "CP2",
+    "CP6",
+    "T8",
+    "P7",
+    "P3",
+    "P4",
+    "P8"
+  ],
+  "preprocessing": {
+    "bandpass_hz": [
+      0.5,
+      15.0
+    ],
+    "epoch_window_sec": [
+      -0.1,
+      0.7
+    ],
+    "baseline_sec": [
+      -0.1,
+      0.0
+    ],
+    "resampled_hz": 125.0,
+    "epoch_samples": 100
+  }
+}

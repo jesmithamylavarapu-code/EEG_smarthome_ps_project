@@ -1,0 +1,2 @@
+datasets/home_appliance_control/processed_cache/
+models/five_appliance/*.pkl

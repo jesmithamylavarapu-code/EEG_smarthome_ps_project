@@ -196,7 +196,8 @@ def speak_phrase_async(phrase: str) -> None:
                 eng.runAndWait()
             elif sys.platform == "win32":
                 import subprocess
-                ps_cmd = f"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('{phrase}')"
+                safe_phrase = phrase.replace("'", "''")
+                ps_cmd = f"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('{safe_phrase}')"
                 subprocess.run(["powershell", "-Command", ps_cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as e:
             print(f"TTS notice: {e}")

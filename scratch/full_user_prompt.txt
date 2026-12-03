@@ -1,0 +1,68 @@
+<USER_REQUEST>
+Dont change or code anything.
+Ok now the project is done successfully but I don't know anything about this project , if the judges ask the questions to me related to this I should answer them . So explain me everything related to the project clearly
+NeuroHome Project Review — Possible Questions
+1. Basic Project Questions
+2. What is the title of your project?
+3. What is NeuroHome?
+4. What is the main objective of your project?
+5. What problem are you trying to solve?
+6. Why did you choose this project?
+7. What is the motivation behind developing NeuroHome?
+8. Who are the intended users of your system?
+9. How does your project help people with physical disabilities?
+10. What is the significance of brain-computer interface technology?
+11. What is the main contribution of your project?
+12. What are the major modules in your project?
+13. What are the inputs and outputs of your system?
+14. What is the scope of your project?
+15. What makes your project different from an ordinary smart-home system?
+16. What is the expected real-world impact of your project?
+17. Problem Statement and Existing System
+18. What is the exact problem statement of your project?
+19. What are the limitations of existing smart-home systems?
+20. Why are conventional switches difficult for some users?
+21. How do existing assistive systems control home appliances?
+22. What are the limitations of voice-controlled systems?
+23. Why is voice control alone insufficient for some users?
+24. What are the limitations of traditional brain-computer interfaces?
+25. What research paper did you use as your base paper?
+26. What is the title of your base paper?
+27. What problem does the base paper address?
+28. What methodology does the base paper use?
+29. What are the limitations of the base paper?
+30. What improvements have you made over the base paper?
+31. What is the novelty of your proposed system?
+32. How will you demonstrate that your proposed system improves on the base paper?
+33. Brain-Computer Interface (B
+<truncated 14895 bytes>
+resolve differences or conflicts within the team?
+299. What would happen if one team member's module failed?
+300. What is the most important technical concept you learned from this project?
+19. Challenging Reviewer Questions
+301. What exactly is novel about your project compared with existing BCI systems?
+302. How can you prove that your system is more useful than a conventional voice assistant?
+303. If voice control already exists, why do you need a BCI?
+304. If the EEG model predicts an incorrect command, how will you prevent a dangerous action?
+305. How do you know the model is recognizing brain activity rather than learning irrelevant patterns?
+306. How do you know your test results are not affected by data leakage?
+307. Can your model work for a person whose EEG data was not included in training?
+308. How would you demonstrate your system without an EEG headset during the review?
+309. Is your current system a working prototype or a complete real-world product?
+310. Which features have you implemented and tested, and which remain under development?
+311. Does the deployed website control a physical appliance or only demonstrate the software workflow?
+312. Why should a user trust the predictions of your system?
+313. What happens if both the voice-control and BCI modules fail?
+314. How would you validate the system with actual users?
+315. What is the biggest limitation you have not yet solved?
+316. If you had to rebuild this project from scratch, what would you change?
+317. What evidence can you show to prove that your project works?
+318. Why should your project be considered an engineering contribution rather than just a user interface?
+319. What is the most important result of your project?
+320. If the reviewer asks you to demonstrate one complete workflow, which workflow will you demonstrate?
+
+Make a pdf of all this question and answers and share the link of the pdf to me
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-23T06:55:21+05:30.
+</ADDITIONAL_METADATA>

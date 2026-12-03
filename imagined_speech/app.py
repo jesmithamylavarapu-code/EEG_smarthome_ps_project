@@ -14,12 +14,13 @@ import os
 import sys
 import json
 import time
+import tempfile
 import threading
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -43,6 +44,16 @@ from hal_controller import hal
 # Audio Feedback Service
 import audio_service
 audio_service.ensure_audio_assets()
+
+# P300 Multi-Format EEG Loader & Inference Pipeline
+from p300_eeg_loader import (
+    load_and_validate_eeg,
+    EEGValidationError,
+    MAX_UPLOAD_BYTES,
+    SUPPORTED_EXTENSIONS,
+    APPLIANCE_KEY_TO_INFO,
+)
+from p300_pipeline import predict_p300_recording, EVAL_METRICS_PATH
 AUDIO_DIR = WORKSPACE_ROOT / "audio_assets"
 
 # Global System Safety Configuration
@@ -406,6 +417,153 @@ async def api_update_safety_config(payload: Dict[str, Any]):
     return {
         "success": True,
         "config": SAFETY_CONFIG
+    }
+
+
+# =============================================================================
+# 3.5 P300 EEG FILE UPLOAD, SIGNAL PROCESSING & CONFIRMED APPLIANCE CONTROL
+# =============================================================================
+@app.get("/api/p300/model_info")
+async def api_p300_model_info():
+    """Returns P300 model training evaluation metrics and supported EEG upload formats."""
+    metrics = {}
+    if EVAL_METRICS_PATH.exists():
+        with open(EVAL_METRICS_PATH, "r", encoding="utf-8") as f:
+            metrics = json.load(f)
+    return {
+        "supported_formats": sorted(SUPPORTED_EXTENSIONS),
+        "max_upload_mb": MAX_UPLOAD_BYTES // (1024 * 1024),
+        "evaluation": metrics,
+    }
+
+
+@app.post("/api/p300/predict_upload")
+async def api_p300_predict_upload(
+    file: UploadFile = File(...),
+    model_name: str = Form("five_appliance"),
+    sampling_rate: Optional[float] = Form(None),
+):
+    """
+    Accepts an uploaded EEG recording (.edf, .bdf, .set, .fif, .mat, .csv),
+    validates format/metadata/signal quality, adapts channels anatomically,
+    runs P300 ERP preprocessing & trained model inference, and returns the
+    predicted appliance + uncalibrated score WITHOUT auto-actuating hardware.
+    """
+    filename = file.filename or "uploaded_eeg"
+    ext = Path(filename).suffix.lower()
+    if ext not in SUPPORTED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file format '{ext or 'none'}'. Supported EEG formats: .edf, .bdf, .set, .fif, .mat, .csv",
+        )
+
+    tmp_path: Optional[Path] = None
+    try:
+        # Read file with strict size guard
+        content = await file.read()
+        if len(content) == 0:
+            raise HTTPException(status_code=400, detail="Uploaded EEG file is empty (0 bytes).")
+        if len(content) > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Uploaded file exceeds maximum allowed size of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
+            )
+
+        with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
+            tmp.write(content)
+            tmp_path = Path(tmp.name)
+
+        loaded = load_and_validate_eeg(
+            tmp_path,
+            original_filename=filename,
+            override_sfreq=sampling_rate,
+        )
+        result = predict_p300_recording(
+            loaded,
+            model_name=model_name,
+            confidence_threshold=SAFETY_CONFIG["confidence_threshold"],
+        )
+
+        # Trigger voice selection announcement ONLY on a valid prediction
+        if result.get("status") == "PREDICTED" and result.get("voice_announcement"):
+            audio_service.speak_phrase_async(result["voice_announcement"])
+
+        return result
+
+    except EEGValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"EEG processing failed: {exc}")
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except Exception:
+                pass
+
+
+@app.post("/api/p300/confirm_action")
+async def api_p300_confirm_action(payload: Dict[str, Any]):
+    """
+    Executes an appliance command ONLY after explicit user confirmation
+    following an EEG file prediction. Enforces safety guard for uncertain
+    predictions and Door Lock unlocking.
+    """
+    target = str(payload.get("target", "")).lower().strip()
+    action = str(payload.get("action", "ON")).upper().strip()
+    confidence = float(payload.get("confidence", 0.0))
+    filename = str(payload.get("filename", "Uploaded EEG"))
+    source = str(payload.get("source", f"EEG Upload ({filename})"))
+
+    if target not in APPLIANCE_KEY_TO_INFO:
+        raise HTTPException(status_code=400, detail=f"Unknown appliance target '{target}'.")
+
+    valid_actions = {
+        "ac": {"ON", "OFF"},
+        "light": {"ON", "OFF"},
+        "tv": {"ON", "OFF"},
+        "speaker": {"ON", "OFF"},
+        "door": {"LOCK", "UNLOCK"},
+        "help": {"ACTIVE", "STANDBY"},
+    }
+    if action not in valid_actions.get(target, {"ON", "OFF"}):
+        raise HTTPException(status_code=400, detail=f"Invalid action '{action}' for target '{target}'.")
+
+    min_thresh = SAFETY_CONFIG["confidence_threshold"]
+    if confidence < min_thresh and target != "help":
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Safety Guard blocked execution: score ({confidence*100:.1f}%) is below "
+                f"the configured {min_thresh*100:.0f}% threshold."
+            ),
+        )
+
+    hal_res = hal.execute_device_action(target, action, source=source)
+
+    # Appropriate ON/OFF/LOCK/UNLOCK voice announcement
+    app_name = APPLIANCE_KEY_TO_INFO[target]["name"]
+    if target == "help" and action == "ACTIVE":
+        tts_phrase = "Emergency alert activated"
+        audio_service.play_buzzer()
+    elif target == "door":
+        tts_phrase = "Door unlocked" if action == "UNLOCK" else "Door locked"
+        audio_service.speak_phrase_async(tts_phrase)
+    else:
+        tts_phrase = f"{app_name} turned {action}"
+        audio_service.speak_phrase_async(tts_phrase)
+
+    return {
+        **hal_res,
+        "tts": tts_phrase,
+        "hardware_executed": bool(hal.esp32_connected),
+        "simulation_notice": (
+            "Command executed on physical ESP32 hardware."
+            if hal.esp32_connected
+            else "Simulated in Virtual HAL (no physical ESP32 hardware connected)."
+        ),
     }
 
 

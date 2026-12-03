@@ -707,12 +707,186 @@
 
     /* Audio Player */
     audio { display: none; }
+
+    /* Initial Login / First-Time Registration Gate */
+    .auth-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.25s ease forwards;
+    }
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .auth-brand .brand-icon {
+      font-size: 2.1rem;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+    .auth-brand h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-alt);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--card-border);
+      margin-bottom: 20px;
+    }
+    .auth-tab-btn {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .auth-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(45, 106, 79, 0.22);
+    }
+    .auth-field {
+      margin-bottom: 14px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: var(--bg-alt);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .auth-field input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .auth-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .auth-submit-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      margin-top: 4px;
+    }
+    @media (max-width: 480px) {
+      .auth-card { padding: 24px 18px; }
+    }
   </style>
 </head>
 <body>
 
+<!-- Initial Login / First-Time User Registration Page -->
+<section id="authGatePage" class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-icon">🧠</div>
+      <h1>NEUROHOME ASSISTIVE BCI</h1>
+      <p>Smart Home Brain–Computer Interface Access</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" id="authTabRegister" class="auth-tab-btn active" onclick="switchAuthMode('register')">
+        First-Time Registration
+      </button>
+      <button type="button" id="authTabLogin" class="auth-tab-btn" onclick="switchAuthMode('login')">
+        Existing User Login
+      </button>
+    </div>
+
+    <div id="authErrorBox" class="auth-error"></div>
+
+    <!-- First-Time User Registration Form -->
+    <form id="registerForm" onsubmit="event.preventDefault(); handleFirstTimeRegistration();">
+      <div class="auth-field">
+        <label for="regUsername">Username / Name</label>
+        <input type="text" id="regUsername" placeholder="Enter your username or name" autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label for="regPassword">Create Password</label>
+        <input type="password" id="regPassword" placeholder="Create a password" autocomplete="new-password">
+      </div>
+      <div class="auth-field">
+        <label for="regConfirmPassword">Confirm Password</label>
+        <input type="password" id="regConfirmPassword" placeholder="Confirm your password" autocomplete="new-password">
+      </div>
+      <button type="submit" id="regStartBtn" class="btn-primary auth-submit-btn">
+        START CALIBRATION
+      </button>
+    </form>
+
+    <!-- Existing Returning User Login Form -->
+    <form id="loginForm" style="display: none;" onsubmit="event.preventDefault(); handleExistingUserLogin();">
+      <div class="auth-field">
+        <label for="loginUsername">Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <button type="submit" id="loginStartBtn" class="btn-primary auth-submit-btn">
+        START CALIBRATION
+      </button>
+    </form>
+  </div>
+</section>
+
 <!-- Header Navigation -->
-<header>
+<header id="mainAppHeader" style="display: none;">
   <div class="header-inner">
     <div class="brand">
       <div class="brand-icon">🧠</div>
@@ -729,7 +903,7 @@
   </div>
 </header>
 
-<div class="app-layout">
+<div id="mainAppLayout" class="app-layout" style="display: none;">
 
   <!-- 8 Frontend Navigation Tabs -->
   <nav class="nav-tabs">
@@ -846,9 +1020,69 @@
           <button id="p300MicBtn" class="btn-secondary" onclick="triggerMicOn()">
             <span>🎙️</span> Mic ON
           </button>
+          <button id="p300UploadEegBtn" class="btn-secondary" onclick="triggerP300FilePicker()">
+            <span>📤</span> Upload EEG
+          </button>
+          <input type="file" id="p300EegFileInput" accept=".edf,.bdf,.set,.fif,.mat,.csv" style="display: none;" onchange="handleP300FileSelected(event)">
           <button id="handsfreeBadge" class="handsfree-badge" onclick="toggleHandsFree()">
             <span>🗣️</span> Hands-Free Wake: <strong>OFF ("Say Mic on")</strong>
           </button>
+        </div>
+      </div>
+
+      <!-- EEG File Upload Status, Progress, Error & Confirmation Bar -->
+      <div id="eegUploadStatusBar" style="display: none; background: #ffffff; border: 1.5px solid var(--card-border); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+              Uploaded EEG Recording (.edf, .bdf, .set, .fif, .mat, .csv)
+            </div>
+            <div id="eegSelectedFilename" style="font-size: 1rem; font-weight: 700; color: var(--primary); font-family: 'JetBrains Mono', monospace; margin-top: 2px;">
+              No file selected
+            </div>
+            <div id="eegFileMetaText" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;"></div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select id="eegModelSelect" class="btn-action-sm" style="padding: 6px 10px;" title="Select P300 Classification Model">
+              <option value="five_appliance" selected>Model: Five-Appliance xDAWN+sLDA (69-Subject)</option>
+              <option value="pyraconvtnet">Model: PyraConvTNet (Oddball Flash)</option>
+              <option value="eegtcnet">Model: EEG-TCNet + LSTM (Oddball Flash)</option>
+              <option value="xdawn">Model: xDAWN + sLDA (Oddball Flash)</option>
+            </select>
+            <input type="number" id="eegCustomSfreq" placeholder="Hz (optional)" min="64" max="8192" step="1" style="width: 112px; padding: 5px 8px; border: 1px solid var(--card-border); border-radius: 6px; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace;" title="Optional Sampling Frequency (Hz) for headerless CSV/MAT">
+            <button id="eegProcessBtn" class="btn-action-sm" style="background: var(--primary); color: #ffffff; border-color: var(--primary);" onclick="uploadAndClassifyP300Eeg()">
+              Run Classification
+            </button>
+            <button class="btn-action-sm" onclick="triggerP300FilePicker()">Replace</button>
+            <button class="btn-action-sm" style="color: var(--danger);" onclick="clearP300UploadedFile()">Remove</button>
+          </div>
+        </div>
+
+        <!-- Upload & Processing Progress Bar -->
+        <div id="eegUploadProgressWrap" style="display: none; margin-top: 10px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--primary); margin-bottom: 4px;">
+            <span id="eegProgressLabel">Uploading and preprocessing EEG signal...</span>
+            <span id="eegProgressPct">0%</span>
+          </div>
+          <div class="prob-bar-fill" style="height: 8px;">
+            <div id="eegProgressFill" class="prob-bar-inner" style="width: 0%; background: var(--primary);"></div>
+          </div>
+        </div>
+
+        <!-- Meaningful Error / Inconclusive Feedback -->
+        <div id="eegUploadErrorBox" style="display: none; margin-top: 10px; background: var(--danger-bg); border: 1px solid #fca5a5; color: var(--danger); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.85rem; font-weight: 600;"></div>
+
+        <!-- Explicit User Action Confirmation Prompt -->
+        <div id="eegActionConfirmBox" style="display: none; margin-top: 12px; background: var(--primary-ultralight); border: 1.5px solid var(--primary-soft); border-radius: var(--radius-sm); padding: 12px 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <div id="eegConfirmPromptTitle" style="font-size: 0.92rem; font-weight: 700; color: var(--text-main);">
+                Confirm Appliance Action
+              </div>
+              <div id="eegConfirmPromptDesc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;"></div>
+            </div>
+            <div id="eegConfirmButtonsWrap" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+          </div>
         </div>
       </div>
 
@@ -1025,6 +1259,7 @@
           <div class="pred-val" id="p300PredSafety" style="color: #047857; font-size: 0.85rem;">EXECUTED (Safe)</div>
         </div>
       </div>
+      <div id="p300UploadResultNote" style="display: none; margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: #ffffff; border: 1px solid var(--card-border); font-size: 0.78rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;"></div>
 
       <div class="research-disclaimer">
         <span>🛡️</span> Safety Rule: If prediction confidence drops below configured threshold (70%), status changes to "UNCERTAIN" and execution is automatically suppressed.
@@ -2151,6 +2386,405 @@
   }
 
   // =========================================================================
+  // P300 EEG FILE UPLOAD, MODEL CLASSIFICATION & CONFIRMED ACTUATION
+  // =========================================================================
+  const P300_ALLOWED_EXTENSIONS = ['.edf', '.bdf', '.set', '.fif', '.mat', '.csv'];
+  let selectedP300EegFile = null;
+  let lastEegPrediction = null;
+
+  function triggerP300FilePicker() {
+    const inp = document.getElementById('p300EegFileInput');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
+  function handleP300FileSelected(event) {
+    const files = event && event.target && event.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    const bar = document.getElementById('eegUploadStatusBar');
+    const fnEl = document.getElementById('eegSelectedFilename');
+    const metaEl = document.getElementById('eegFileMetaText');
+    const errEl = document.getElementById('eegUploadErrorBox');
+    const confirmEl = document.getElementById('eegActionConfirmBox');
+
+    if (bar) bar.style.display = 'block';
+    if (errEl) { errEl.style.display = 'none'; errEl.innerText = ''; }
+    if (confirmEl) confirmEl.style.display = 'none';
+
+    const lowerName = file.name.toLowerCase();
+    const ext = lowerName.includes('.') ? '.' + lowerName.split('.').pop() : '';
+
+    if (!P300_ALLOWED_EXTENSIONS.includes(ext)) {
+      selectedP300EegFile = null;
+      if (fnEl) fnEl.innerText = `${file.name} (Unsupported)`;
+      if (metaEl) metaEl.innerText = '';
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.innerText = `Unsupported file format "${ext || 'none'}". Please select a valid EEG file (.edf, .bdf, .set, .fif, .mat, .csv).`;
+      }
+      return;
+    }
+
+    if (file.size === 0) {
+      selectedP300EegFile = null;
+      if (fnEl) fnEl.innerText = `${file.name} (Empty)`;
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.innerText = 'The selected file is empty (0 bytes). Please choose a valid EEG recording.';
+      }
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      selectedP300EegFile = null;
+      if (fnEl) fnEl.innerText = `${file.name} (Too large)`;
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.innerText = 'File size exceeds the 50 MB upload limit.';
+      }
+      return;
+    }
+
+    selectedP300EegFile = file;
+    const sizeKb = (file.size / 1024).toFixed(1);
+    if (fnEl) fnEl.innerText = file.name;
+    if (metaEl) metaEl.innerText = `Size: ${sizeKb} KB | Format: ${ext.toUpperCase().slice(1)} | Ready for EEG signal processing.`;
+
+    // Automatically run classification upon valid selection
+    uploadAndClassifyP300Eeg();
+  }
+
+  function clearP300UploadedFile() {
+    selectedP300EegFile = null;
+    lastEegPrediction = null;
+    const inp = document.getElementById('p300EegFileInput');
+    if (inp) inp.value = '';
+    const bar = document.getElementById('eegUploadStatusBar');
+    if (bar) bar.style.display = 'none';
+    const errEl = document.getElementById('eegUploadErrorBox');
+    if (errEl) errEl.style.display = 'none';
+    const confirmEl = document.getElementById('eegActionConfirmBox');
+    if (confirmEl) confirmEl.style.display = 'none';
+    const noteEl = document.getElementById('p300UploadResultNote');
+    if (noteEl) noteEl.style.display = 'none';
+    const progWrap = document.getElementById('eegUploadProgressWrap');
+    if (progWrap) progWrap.style.display = 'none';
+    clearP300CardHighlights();
+    document.getElementById('p300LiveBanner').innerText = 'Uploaded EEG cleared. System Ready.';
+    document.getElementById('p300LiveBanner').style.color = 'var(--primary)';
+  }
+
+  function clearP300CardHighlights() {
+    ['ac', 'light', 'tv', 'speaker', 'door', 'help'].forEach(k => {
+      const card = document.getElementById(`tile_${k}`);
+      if (card) {
+        card.classList.remove('starting');
+        card.style.boxShadow = '';
+      }
+      const timerEl = document.getElementById(`timer_${k}`);
+      if (timerEl && timerEl.innerText.includes('Awaiting Confirmation')) {
+        timerEl.innerText = '';
+      }
+    });
+  }
+
+  function setEegUploadProgress(pct, labelText) {
+    const wrap = document.getElementById('eegUploadProgressWrap');
+    const lbl = document.getElementById('eegProgressLabel');
+    const pctEl = document.getElementById('eegProgressPct');
+    const fill = document.getElementById('eegProgressFill');
+    if (wrap) wrap.style.display = 'block';
+    if (lbl && labelText) lbl.innerText = labelText;
+    if (pctEl) pctEl.innerText = `${pct}%`;
+    if (fill) fill.style.width = `${pct}%`;
+  }
+
+  function uploadAndClassifyP300Eeg() {
+    if (!selectedP300EegFile) {
+      triggerP300FilePicker();
+      return;
+    }
+
+    const errEl = document.getElementById('eegUploadErrorBox');
+    const confirmEl = document.getElementById('eegActionConfirmBox');
+    const processBtn = document.getElementById('eegProcessBtn');
+    const modelChoice = (document.getElementById('eegModelSelect') || {}).value || 'five_appliance';
+    const customSfreq = (document.getElementById('eegCustomSfreq') || {}).value;
+
+    if (errEl) { errEl.style.display = 'none'; errEl.innerText = ''; }
+    if (confirmEl) confirmEl.style.display = 'none';
+    if (processBtn) processBtn.disabled = true;
+    clearP300CardHighlights();
+
+    const formData = new FormData();
+    formData.append('file', selectedP300EegFile);
+    formData.append('model_name', modelChoice);
+    if (customSfreq && parseFloat(customSfreq) > 0) {
+      formData.append('sampling_rate', customSfreq);
+    }
+
+    setEegUploadProgress(10, `Uploading ${selectedP300EegFile.name}...`);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/p300/predict_upload', true);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const upPct = Math.min(60, Math.round((e.loaded / e.total) * 60));
+        setEegUploadProgress(upPct, `Uploading ${selectedP300EegFile.name}...`);
+      }
+    };
+
+    xhr.upload.onload = () => {
+      setEegUploadProgress(78, 'Preprocessing EEG (0.5–15 Hz filter, epoching, 125 Hz resample) & running model inference...');
+    };
+
+    xhr.onload = () => {
+      if (processBtn) processBtn.disabled = false;
+      let data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch (e) {
+        setEegUploadProgress(100, 'Failed');
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.innerText = `Server returned invalid response (HTTP ${xhr.status}).`;
+        }
+        return;
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        setEegUploadProgress(100, 'Validation Failed');
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.innerText = data.detail || `EEG processing failed (HTTP ${xhr.status}).`;
+        }
+        document.getElementById('p300PredClass').innerText = 'INVALID FILE';
+        document.getElementById('p300PredConf').innerText = '--%';
+        document.getElementById('p300PredSafety').innerText = 'REJECTED';
+        document.getElementById('p300PredSafety').style.color = 'var(--danger)';
+        return;
+      }
+
+      setEegUploadProgress(100, 'Processing complete');
+      handleEegUploadPredictionResult(data);
+    };
+
+    xhr.onerror = () => {
+      if (processBtn) processBtn.disabled = false;
+      setEegUploadProgress(100, 'Network error');
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.innerText = 'Network error communicating with backend EEG inference endpoint.';
+      }
+    };
+
+    xhr.send(formData);
+  }
+
+  function handleEegUploadPredictionResult(data) {
+    lastEegPrediction = data;
+    const metaEl = document.getElementById('eegFileMetaText');
+    const errEl = document.getElementById('eegUploadErrorBox');
+    const noteEl = document.getElementById('p300UploadResultNote');
+    const banner = document.getElementById('p300LiveBanner');
+    const predClassEl = document.getElementById('p300PredClass');
+    const predConfEl = document.getElementById('p300PredConf');
+    const predModelEl = document.getElementById('p300PredModel');
+    const predSafetyEl = document.getElementById('p300PredSafety');
+
+    const md = data.metadata || {};
+    if (metaEl && md.sampling_frequency_hz) {
+      metaEl.innerText =
+        `Format: ${md.file_format} | Channels: ${md.original_num_channels}ch → ${md.adapted_num_channels}ch (${md.channel_adaptation}) | ` +
+        `Fs: ${md.sampling_frequency_hz} Hz | Duration: ${md.duration_seconds}s | Events: ${md.detected_appliance_events}`;
+    }
+
+    predClassEl.innerText = data.predicted_class || 'INCONCLUSIVE';
+    predConfEl.innerText = data.confidence_percent || '0.0%';
+    predModelEl.innerText = data.model_name || 'PyraConvTNet';
+
+    if (noteEl) {
+      noteEl.style.display = 'block';
+      noteEl.innerText =
+        `Uploaded file: ${data.filename} | Status: ${data.status} | ` +
+        `Score: ${data.confidence_percent} (Uncalibrated Model Score) | ` +
+        `Model: ${data.model_name}`;
+    }
+
+    // Case 1: Inconclusive or paradigm mismatch
+    if (data.is_inconclusive || data.status === 'INCONCLUSIVE' || !data.target) {
+      predSafetyEl.innerText = 'INCONCLUSIVE (No Action)';
+      predSafetyEl.style.color = 'var(--warning)';
+      banner.innerText = `⚠️ ${data.message}`;
+      banner.style.color = 'var(--warning)';
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.innerText = data.message;
+      }
+      return;
+    }
+
+    // Highlight predicted appliance card without executing hardware automatically
+    const card = document.getElementById(`tile_${data.target}`);
+    if (card) {
+      card.classList.add('starting');
+      card.style.boxShadow = '0 0 0 3px var(--primary-soft)';
+      const timerEl = document.getElementById(`timer_${data.target}`);
+      if (timerEl) timerEl.innerText = `EEG Match (${data.confidence_percent}) — Awaiting Confirmation`;
+    }
+
+    // Announce prediction via browser speech synthesis fallback (server also invokes audio_service)
+    if (data.voice_announcement) {
+      playAudioUrl('', data.voice_announcement);
+    }
+
+    // Case 2: Low confidence -> suppress automatic/unsafe actions
+    if (!data.is_safe) {
+      predSafetyEl.innerText = 'SUPPRESSED (Low Score)';
+      predSafetyEl.style.color = 'var(--warning)';
+      banner.innerText = `⚠️ ${data.safety_warning || data.message}`;
+      banner.style.color = 'var(--warning)';
+      showEegActionConfirmation(data, true);
+      return;
+    }
+
+    // Case 3: Valid prediction -> ask user to confirm intended action
+    predSafetyEl.innerText = 'AWAITING CONFIRMATION';
+    predSafetyEl.style.color = 'var(--primary)';
+    banner.innerText = `🧠 Uploaded file: ${data.filename} -> Predicted appliance: ${data.predicted_class} (Uncalibrated score: ${data.confidence_percent}). Please confirm action below.`;
+    banner.style.color = 'var(--primary)';
+    showEegActionConfirmation(data, false);
+  }
+
+  function showEegActionConfirmation(data, isLowConfidence) {
+    const box = document.getElementById('eegActionConfirmBox');
+    const titleEl = document.getElementById('eegConfirmPromptTitle');
+    const descEl = document.getElementById('eegConfirmPromptDesc');
+    const wrap = document.getElementById('eegConfirmButtonsWrap');
+    if (!box || !titleEl || !descEl || !wrap) return;
+
+    box.style.display = 'block';
+    wrap.innerHTML = '';
+
+    const halBadgeText = (document.getElementById('halModeBadge') || {}).innerText || '';
+    const isEsp = halBadgeText.includes('ESP32');
+    const execModeNote = isEsp
+      ? 'ESP32 Hardware Mode active.'
+      : 'Simulation Mode active (Virtual HAL — no physical hardware connected).';
+
+    if (isLowConfidence && data.target !== 'help') {
+      titleEl.innerText = `⚠️ Low Confidence Prediction: ${data.appliance_name} (${data.confidence_percent})`;
+      descEl.innerText = `Below safety threshold. Action is blocked for safety (especially Door Lock). Upload a clearer recording or lower threshold in Settings.`;
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn-action-sm';
+      cancelBtn.innerText = 'Dismiss';
+      cancelBtn.onclick = () => { box.style.display = 'none'; };
+      wrap.appendChild(cancelBtn);
+      return;
+    }
+
+    titleEl.innerText = `Confirm Action for Predicted Appliance: ${data.display_name || data.appliance_name} (${data.confidence_percent})`;
+    descEl.innerText = `${data.safety_warning ? data.safety_warning + ' ' : ''}${execModeNote}`;
+
+    const actions = data.target === 'door'
+      ? [{ label: '🔓 Confirm: UNLOCK Door', action: 'UNLOCK', style: 'background: var(--warning); color: #ffffff; border-color: var(--warning);' },
+         { label: '🔒 Confirm: LOCK Door', action: 'LOCK', style: 'background: var(--primary); color: #ffffff; border-color: var(--primary);' }]
+      : (data.target === 'help'
+        ? [{ label: '🚨 Confirm: TRIGGER ALARM', action: 'ACTIVE', style: 'background: var(--danger); color: #ffffff; border-color: var(--danger);' }]
+        : [{ label: `✅ Confirm: Turn ON ${data.appliance_name}`, action: 'ON', style: 'background: var(--primary); color: #ffffff; border-color: var(--primary);' },
+           { label: `🌑 Confirm: Turn OFF ${data.appliance_name}`, action: 'OFF', style: '' }]);
+
+    actions.forEach(act => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-action-sm';
+      if (act.style) btn.style.cssText = act.style;
+      btn.innerText = act.label;
+      btn.onclick = () => confirmEegPredictedAction(data, act.action);
+      wrap.appendChild(btn);
+    });
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'btn-action-sm';
+    cancelBtn.innerText = 'Cancel';
+    cancelBtn.onclick = () => {
+      box.style.display = 'none';
+      clearP300CardHighlights();
+      document.getElementById('p300PredSafety').innerText = 'CANCELLED BY USER';
+      document.getElementById('p300LiveBanner').innerText = `Action cancelled for ${data.appliance_name}. Hardware state unchanged.`;
+    };
+    wrap.appendChild(cancelBtn);
+  }
+
+  async function confirmEegPredictedAction(data, action) {
+    const box = document.getElementById('eegActionConfirmBox');
+    const banner = document.getElementById('p300LiveBanner');
+    const predSafetyEl = document.getElementById('p300PredSafety');
+    const errEl = document.getElementById('eegUploadErrorBox');
+
+    try {
+      const res = await fetch('/api/p300/confirm_action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target: data.target,
+          action: action,
+          confidence: data.confidence,
+          filename: data.filename,
+          source: `EEG Upload (${data.filename})`,
+        }),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.innerText = out.detail || 'Confirmation rejected by Safety Guard.';
+        }
+        return;
+      }
+
+      if (box) box.style.display = 'none';
+      clearP300CardHighlights();
+
+      const card = document.getElementById(`tile_${data.target}`);
+      const stateEl = document.getElementById(`state_${data.target}`);
+      const timerEl = document.getElementById(`timer_${data.target}`);
+
+      if (stateEl) stateEl.innerText = out.state;
+      if (timerEl) timerEl.innerText = out.hardware_executed ? 'ESP32 Executed' : 'Simulated (Virtual HAL)';
+      if (card) {
+        if (action === 'ON' || action === 'UNLOCK') {
+          card.classList.add('active');
+        } else if (action === 'ACTIVE') {
+          card.classList.add('buzzer-active');
+        } else {
+          card.classList.remove('active');
+        }
+      }
+
+      predSafetyEl.innerText = out.hardware_executed ? 'EXECUTED (ESP32)' : 'SIMULATED (Confirmed)';
+      predSafetyEl.style.color = '#047857';
+      banner.innerText = `✅ Confirmed: [${out.name}] -> ${out.state}. ${out.simulation_notice}`;
+      banner.style.color = 'var(--primary)';
+
+      if (out.tts) {
+        playAudioUrl(action === 'ACTIVE' ? '/audio/buzzer.wav' : '', out.tts);
+      }
+      fetchHalStatus();
+    } catch (e) {
+      console.error('Confirmation error:', e);
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.innerText = 'Failed to communicate with confirmation endpoint.';
+      }
+    }
+  }
+
+  // =========================================================================
   // SMART HOME MODES (SOFTWARE-DEFINED PRESETS)
   // =========================================================================
   async function activateMode(modeKey) {
@@ -2363,6 +2997,108 @@
     } catch (e) {
       console.error(e);
     }
+  }
+
+  // =========================================================================
+  // LOGIN & FIRST-TIME USER REGISTRATION GATE
+  // =========================================================================
+  function getStoredNeuroHomeUsers() {
+    try {
+      const raw = localStorage.getItem('neurohome_registered_users');
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function showAuthError(msg) {
+    const errBox = document.getElementById('authErrorBox');
+    if (!errBox) return;
+    if (msg) {
+      errBox.innerText = msg;
+      errBox.style.display = 'block';
+    } else {
+      errBox.innerText = '';
+      errBox.style.display = 'none';
+    }
+  }
+
+  function switchAuthMode(mode) {
+    showAuthError('');
+    const regForm = document.getElementById('registerForm');
+    const loginForm = document.getElementById('loginForm');
+    const tabReg = document.getElementById('authTabRegister');
+    const tabLogin = document.getElementById('authTabLogin');
+
+    if (mode === 'login') {
+      regForm.style.display = 'none';
+      loginForm.style.display = 'block';
+      tabReg.classList.remove('active');
+      tabLogin.classList.add('active');
+    } else {
+      loginForm.style.display = 'none';
+      regForm.style.display = 'block';
+      tabLogin.classList.remove('active');
+      tabReg.classList.add('active');
+    }
+  }
+
+  function enterNeuroHomeDashboard() {
+    const gate = document.getElementById('authGatePage');
+    const hdr = document.getElementById('mainAppHeader');
+    const layout = document.getElementById('mainAppLayout');
+    if (gate) gate.style.display = 'none';
+    if (hdr) hdr.style.display = '';
+    if (layout) layout.style.display = '';
+    fetchHalStatus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleFirstTimeRegistration() {
+    const username = (document.getElementById('regUsername') || {}).value.trim();
+    const password = (document.getElementById('regPassword') || {}).value;
+    const confirmPassword = (document.getElementById('regConfirmPassword') || {}).value;
+
+    if (!username || !password || !confirmPassword) {
+      showAuthError('Please fill in Username / Name, Create Password, and Confirm Password.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      showAuthError('Passwords do not match. Please re-enter.');
+      return;
+    }
+
+    const users = getStoredNeuroHomeUsers();
+    users[username] = password;
+    try {
+      localStorage.setItem('neurohome_registered_users', JSON.stringify(users));
+    } catch (e) {}
+
+    showAuthError('');
+    enterNeuroHomeDashboard();
+  }
+
+  function handleExistingUserLogin() {
+    const username = (document.getElementById('loginUsername') || {}).value.trim();
+    const password = (document.getElementById('loginPassword') || {}).value;
+
+    if (!username || !password) {
+      showAuthError('Please enter both Username and Password.');
+      return;
+    }
+
+    const users = getStoredNeuroHomeUsers();
+    if (!Object.prototype.hasOwnProperty.call(users, username)) {
+      showAuthError('Account not found. Please register under First-Time Registration first.');
+      return;
+    }
+    if (users[username] !== password) {
+      showAuthError('Incorrect password. Please try again.');
+      return;
+    }
+
+    showAuthError('');
+    enterNeuroHomeDashboard();
   }
 
   // Initial Load

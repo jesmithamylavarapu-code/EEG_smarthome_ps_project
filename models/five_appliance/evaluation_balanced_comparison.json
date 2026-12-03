@@ -1,0 +1,524 @@
+{
+  "timestamp": "2026-12-02 20:55:06",
+  "duration_seconds": 142.73,
+  "baseline_xDAWN_sLDA": {
+    "cv_epoch_acc": 0.4957,
+    "cv_epoch_macro_f1": 0.5271,
+    "held_out_epoch": {
+      "overall_accuracy": 0.4669,
+      "balanced_accuracy": 0.5022,
+      "macro_f1": 0.5059,
+      "weighted_f1": 0.4711,
+      "per_class": {
+        "Air Conditioner": {
+          "class_id": 0,
+          "accuracy": 0.9967,
+          "precision": 0.9901,
+          "recall": 0.9967,
+          "f1_score": 0.9934,
+          "support": 600
+        },
+        "Bluetooth Speaker": {
+          "class_id": 1,
+          "accuracy": 0.5867,
+          "precision": 0.5796,
+          "recall": 0.5867,
+          "f1_score": 0.5831,
+          "support": 900
+        },
+        "Door Lock": {
+          "class_id": 2,
+          "accuracy": 0.3556,
+          "precision": 0.2258,
+          "recall": 0.3556,
+          "f1_score": 0.2762,
+          "support": 900
+        },
+        "Electric Light": {
+          "class_id": 3,
+          "accuracy": 0.1256,
+          "precision": 0.1725,
+          "recall": 0.1256,
+          "f1_score": 0.1453,
+          "support": 900
+        },
+        "Television": {
+          "class_id": 4,
+          "accuracy": 0.4467,
+          "precision": 0.6558,
+          "recall": 0.4467,
+          "f1_score": 0.5314,
+          "support": 900
+        }
+      },
+      "confusion_matrix": [
+        [
+          598,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          528,
+          109,
+          183,
+          80
+        ],
+        [
+          2,
+          248,
+          320,
+          246,
+          84
+        ],
+        [
+          0,
+          108,
+          632,
+          113,
+          47
+        ],
+        [
+          4,
+          26,
+          356,
+          112,
+          402
+        ]
+      ]
+    },
+    "held_out_block": {
+      "overall_accuracy": 0.5857,
+      "balanced_accuracy": 0.6133,
+      "macro_f1": 0.6092,
+      "weighted_f1": 0.5813,
+      "per_class": {
+        "Air Conditioner": {
+          "class_id": 0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 60
+        },
+        "Bluetooth Speaker": {
+          "class_id": 1,
+          "accuracy": 0.8444,
+          "precision": 0.6333,
+          "recall": 0.8444,
+          "f1_score": 0.7238,
+          "support": 90
+        },
+        "Door Lock": {
+          "class_id": 2,
+          "accuracy": 0.4667,
+          "precision": 0.2958,
+          "recall": 0.4667,
+          "f1_score": 0.3621,
+          "support": 90
+        },
+        "Electric Light": {
+          "class_id": 3,
+          "accuracy": 0.2,
+          "precision": 0.4186,
+          "recall": 0.2,
+          "f1_score": 0.2707,
+          "support": 90
+        },
+        "Television": {
+          "class_id": 4,
+          "accuracy": 0.5556,
+          "precision": 0.9091,
+          "recall": 0.5556,
+          "f1_score": 0.6897,
+          "support": 90
+        }
+      },
+      "confusion_matrix": [
+        [
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          76,
+          4,
+          7,
+          3
+        ],
+        [
+          0,
+          34,
+          42,
+          12,
+          2
+        ],
+        [
+          0,
+          10,
+          62,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          34,
+          6,
+          50
+        ]
+      ],
+      "num_blocks": 420
+    }
+  },
+  "improved_xDAWN_sLDA_balanced": {
+    "checkpoint": "xdawn_5class_balanced.pkl",
+    "cv_epoch": {
+      "overall_accuracy": 0.4984,
+      "balanced_accuracy": 0.5315,
+      "macro_f1": 0.528,
+      "weighted_f1": 0.495,
+      "per_class": {
+        "Air Conditioner": {
+          "class_id": 0,
+          "accuracy": 0.9604,
+          "precision": 0.9996,
+          "recall": 0.9604,
+          "f1_score": 0.9796,
+          "support": 2400
+        },
+        "Bluetooth Speaker": {
+          "class_id": 1,
+          "accuracy": 0.6339,
+          "precision": 0.464,
+          "recall": 0.6339,
+          "f1_score": 0.5358,
+          "support": 3300
+        },
+        "Door Lock": {
+          "class_id": 2,
+          "accuracy": 0.4428,
+          "precision": 0.4445,
+          "recall": 0.4428,
+          "f1_score": 0.4436,
+          "support": 3600
+        },
+        "Electric Light": {
+          "class_id": 3,
+          "accuracy": 0.2306,
+          "precision": 0.2475,
+          "recall": 0.2306,
+          "f1_score": 0.2387,
+          "support": 3600
+        },
+        "Television": {
+          "class_id": 4,
+          "accuracy": 0.3897,
+          "precision": 0.5109,
+          "recall": 0.3897,
+          "f1_score": 0.4422,
+          "support": 3600
+        }
+      },
+      "confusion_matrix": [
+        [
+          2305,
+          60,
+          0,
+          34,
+          1
+        ],
+        [
+          0,
+          2092,
+          302,
+          707,
+          199
+        ],
+        [
+          1,
+          603,
+          1594,
+          930,
+          472
+        ],
+        [
+          0,
+          1156,
+          943,
+          830,
+          671
+        ],
+        [
+          0,
+          598,
+          747,
+          852,
+          1403
+        ]
+      ]
+    },
+    "cv_block": {
+      "overall_accuracy": 0.5594,
+      "balanced_accuracy": 0.5933,
+      "macro_f1": 0.5758,
+      "weighted_f1": 0.544,
+      "per_class": {
+        "Air Conditioner": {
+          "class_id": 0,
+          "accuracy": 0.9958,
+          "precision": 1.0,
+          "recall": 0.9958,
+          "f1_score": 0.9979,
+          "support": 240
+        },
+        "Bluetooth Speaker": {
+          "class_id": 1,
+          "accuracy": 0.8485,
+          "precision": 0.5128,
+          "recall": 0.8485,
+          "f1_score": 0.6393,
+          "support": 330
+        },
+        "Door Lock": {
+          "class_id": 2,
+          "accuracy": 0.55,
+          "precision": 0.528,
+          "recall": 0.55,
+          "f1_score": 0.5388,
+          "support": 360
+        },
+        "Electric Light": {
+          "class_id": 3,
+          "accuracy": 0.1889,
+          "precision": 0.2329,
+          "recall": 0.1889,
+          "f1_score": 0.2086,
+          "support": 360
+        },
+        "Television": {
+          "class_id": 4,
+          "accuracy": 0.3833,
+          "precision": 0.697,
+          "recall": 0.3833,
+          "f1_score": 0.4946,
+          "support": 360
+        }
+      },
+      "confusion_matrix": [
+        [
+          239,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          280,
+          8,
+          37,
+          5
+        ],
+        [
+          0,
+          59,
+          198,
+          89,
+          14
+        ],
+        [
+          0,
+          155,
+          96,
+          68,
+          41
+        ],
+        [
+          0,
+          51,
+          73,
+          98,
+          138
+        ]
+      ],
+      "num_blocks": 1650
+    },
+    "held_out_epoch": {
+      "overall_accuracy": 0.4662,
+      "balanced_accuracy": 0.5016,
+      "macro_f1": 0.5036,
+      "weighted_f1": 0.4686,
+      "per_class": {
+        "Air Conditioner": {
+          "class_id": 0,
+          "accuracy": 0.9967,
+          "precision": 0.9884,
+          "recall": 0.9967,
+          "f1_score": 0.9925,
+          "support": 600
+        },
+        "Bluetooth Speaker": {
+          "class_id": 1,
+          "accuracy": 0.6,
+          "precision": 0.5732,
+          "recall": 0.6,
+          "f1_score": 0.5863,
+          "support": 900
+        },
+        "Door Lock": {
+          "class_id": 2,
+          "accuracy": 0.3567,
+          "precision": 0.2248,
+          "recall": 0.3567,
+          "f1_score": 0.2758,
+          "support": 900
+        },
+        "Electric Light": {
+          "class_id": 3,
+          "accuracy": 0.12,
+          "precision": 0.1725,
+          "recall": 0.12,
+          "f1_score": 0.1415,
+          "support": 900
+        },
+        "Television": {
+          "class_id": 4,
+          "accuracy": 0.4344,
+          "precision": 0.6528,
+          "recall": 0.4344,
+          "f1_score": 0.5217,
+          "support": 900
+        }
+      },
+      "confusion_matrix": [
+        [
+          598,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          540,
+          111,
+          170,
+          79
+        ],
+        [
+          1,
+          262,
+          321,
+          236,
+          80
+        ],
+        [
+          0,
+          113,
+          630,
+          108,
+          49
+        ],
+        [
+          6,
+          26,
+          366,
+          111,
+          391
+        ]
+      ]
+    },
+    "held_out_block": {
+      "overall_accuracy": 0.5905,
+      "balanced_accuracy": 0.6178,
+      "macro_f1": 0.6084,
+      "weighted_f1": 0.5804,
+      "per_class": {
+        "Air Conditioner": {
+          "class_id": 0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 60
+        },
+        "Bluetooth Speaker": {
+          "class_id": 1,
+          "accuracy": 0.9,
+          "precision": 0.6328,
+          "recall": 0.9,
+          "f1_score": 0.7431,
+          "support": 90
+        },
+        "Door Lock": {
+          "class_id": 2,
+          "accuracy": 0.4667,
+          "precision": 0.2979,
+          "recall": 0.4667,
+          "f1_score": 0.3636,
+          "support": 90
+        },
+        "Electric Light": {
+          "class_id": 3,
+          "accuracy": 0.1778,
+          "precision": 0.4211,
+          "recall": 0.1778,
+          "f1_score": 0.25,
+          "support": 90
+        },
+        "Television": {
+          "class_id": 4,
+          "accuracy": 0.5444,
+          "precision": 0.9245,
+          "recall": 0.5444,
+          "f1_score": 0.6853,
+          "support": 90
+        }
+      },
+      "confusion_matrix": [
+        [
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          81,
+          3,
+          4,
+          2
+        ],
+        [
+          0,
+          35,
+          42,
+          11,
+          2
+        ],
+        [
+          0,
+          12,
+          62,
+          16,
+          0
+        ],
+        [
+          0,
+          0,
+          34,
+          7,
+          49
+        ]
+      ],
+      "num_blocks": 420
+    }
+  }
+}
